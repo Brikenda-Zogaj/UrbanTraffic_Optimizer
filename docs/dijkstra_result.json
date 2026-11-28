@@ -1,0 +1,101 @@
+{
+  "source_graph": "data/teaching_area.graphml",
+  "osm_retrieved_at_utc": "2026-11-26T20:47:19+00:00",
+  "weight": "travel_time",
+  "cost_unit": "seconds",
+  "origin_osm_node": 13668486183,
+  "destination_osm_node": 13203303789,
+  "nodes": [
+    13668486183,
+    6277452352,
+    2857068306,
+    1388845958,
+    29675322,
+    13203303789
+  ],
+  "node_labels": [
+    "O",
+    "N11",
+    "N6",
+    "N3",
+    "N1",
+    "D"
+  ],
+  "edges": [
+    [
+      13668486183,
+      6277452352,
+      0
+    ],
+    [
+      6277452352,
+      2857068306,
+      0
+    ],
+    [
+      2857068306,
+      1388845958,
+      0
+    ],
+    [
+      1388845958,
+      29675322,
+      0
+    ],
+    [
+      29675322,
+      13203303789,
+      0
+    ]
+  ],
+  "edge_details": [
+    {
+      "start_osm_node": 13668486183,
+      "end_osm_node": 6277452352,
+      "key": 0,
+      "name": "Robert Doll",
+      "length_m": 24.874843190050406,
+      "speed_kph": 40.0,
+      "free_flow_time_s": 2.2387358871045366
+    },
+    {
+      "start_osm_node": 6277452352,
+      "end_osm_node": 2857068306,
+      "key": 0,
+      "name": "Robert Doll",
+      "length_m": 15.901085234177348,
+      "speed_kph": 40.0,
+      "free_flow_time_s": 1.4310976710759613
+    },
+    {
+      "start_osm_node": 2857068306,
+      "end_osm_node": 1388845958,
+      "key": 0,
+      "name": "Robert Doll",
+      "length_m": 48.195162920733786,
+      "speed_kph": 40.0,
+      "free_flow_time_s": 4.337564662866041
+    },
+    {
+      "start_osm_node": 1388845958,
+      "end_osm_node": 29675322,
+      "key": 0,
+      "name": "Robert Doll",
+      "length_m": 84.31389175038714,
+      "speed_kph": 40.0,
+      "free_flow_time_s": 7.588250257534843
+    },
+    {
+      "start_osm_node": 29675322,
+      "end_osm_node": 13203303789,
+      "key": 0,
+      "name": "Besa Imami",
+      "length_m": 7.0216150640364985,
+      "speed_kph": 30.0,
+      "free_flow_time_s": 0.8425938076843799
+    }
+  ],
+  "total_cost": 16.438242286265762,
+  "distance_m": 180.30659815938517,
+  "free_flow_time_s": 16.438242286265762
+}

@@ -1,0 +1,184 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "prishtina_candidate",
+        "status": "provisional",
+        "description": "Starting extent for inspection of urban Prishtina and its main approaches."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              21.09,
+              42.61
+            ],
+            [
+              21.22,
+              42.61
+            ],
+            [
+              21.22,
+              42.71
+            ],
+            [
+              21.09,
+              42.71
+            ],
+            [
+              21.09,
+              42.61
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "prishtina",
+        "description": "Urban Prishtina and its principal connecting roads, delineated after inspection of the downloaded OpenStreetMap network."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              21.11,
+              42.614
+            ],
+            [
+              21.17,
+              42.614
+            ],
+            [
+              21.202,
+              42.647
+            ],
+            [
+              21.202,
+              42.686
+            ],
+            [
+              21.19,
+              42.705
+            ],
+            [
+              21.102,
+              42.705
+            ],
+            [
+              21.102,
+              42.668
+            ],
+            [
+              21.11,
+              42.654
+            ],
+            [
+              21.11,
+              42.614
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "teaching_area",
+        "description": "Dardania–Ulpiana blocks near Bulevardi Bill Klinton.",
+        "origin": 13668486183,
+        "destination": 13203303789,
+        "label_offsets_points": {
+          "13668486183": [
+            24,
+            0
+          ],
+          "13203303789": [
+            -17,
+            5
+          ],
+          "29675322": [
+            16,
+            9
+          ],
+          "639142381": [
+            -22,
+            -8
+          ],
+          "1388845958": [
+            19,
+            9
+          ],
+          "2857068306": [
+            -8,
+            24
+          ],
+          "2857068307": [
+            13,
+            24
+          ],
+          "2857068308": [
+            27,
+            14
+          ],
+          "3423410947": [
+            -23,
+            9
+          ],
+          "3430100230": [
+            25,
+            -16
+          ],
+          "6277452352": [
+            27,
+            2
+          ],
+          "13274149372": [
+            -24,
+            1
+          ],
+          "13274149373": [
+            -19,
+            -5
+          ],
+          "13668486184": [
+            -6,
+            -20
+          ]
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              21.1531,
+              42.6546
+            ],
+            [
+              21.1561,
+              42.6546
+            ],
+            [
+              21.1561,
+              42.6568
+            ],
+            [
+              21.1531,
+              42.6568
+            ],
+            [
+              21.1531,
+              42.6546
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

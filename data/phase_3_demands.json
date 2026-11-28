@@ -1,0 +1,18 @@
+{
+  "period_hours": 1,
+  "demand_type": "simulated",
+  "teaching_demands_veh_per_hour": [0, 200, 500, 800, 1200],
+  "teaching_multiple_od": [
+    {"origin_label": "O", "destination_label": "D", "demand": 500},
+    {"origin_label": "N11", "destination_label": "D", "demand": 200},
+    {"origin_label": "N6", "destination_label": "N3", "demand": 100}
+  ],
+  "prishtina_scale": {"low": 1, "moderate": 2, "high": 4},
+  "prishtina_base_od": [
+    {"origin": 2253173887, "destination": 29675458, "demand": 160, "description": "Lidhja e Pejës / Dervish Collaku to Agim Ramadani / Tringë Smajli"},
+    {"origin": 4144018817, "destination": 638878384, "demand": 140, "description": "Lidhja e Pejës / Hyrije Hana to Edmond Hoxha / Enver Maloku"},
+    {"origin": 316472916, "destination": 29675458, "demand": 180, "description": "Gjilani / Nekibe Kelmendi (Veternik) to Agim Ramadani / Tringë Smajli"},
+    {"origin": 606937197, "destination": 6778301804, "demand": 120, "description": "Kadri Zeka / Rrafshi i Kosovës (Veternik) to Bill Klinton / Dëshmorët e Kombit / Eqrem Çabej"},
+    {"origin": 11358466298, "destination": 29675458, "demand": 100, "description": "Shkupi / Qendra Spitalore to Agim Ramadani / Tringë Smajli"}
+  ]
+}

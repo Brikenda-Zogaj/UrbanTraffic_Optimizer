@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Urban Traffic Optimizer · Prishtina</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script defer src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+    <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-content">
+            <div class="brand-mark" aria-hidden="true"><span></span></div>
+            <div>
+                <h1>Urban Traffic Optimizer</h1>
+                <p>Prishtina, Kosovo</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="app-layout">
+        <aside class="panel demand-panel" aria-labelledby="demand-title">
+            <div class="section-heading">
+                <h2 id="demand-title">Traffic demand</h2>
+                <p>Set the vehicle groups for the modeled hour.</p>
+            </div>
+
+            <label class="field-label" for="scenario-select">Scenario</label>
+            <select id="scenario-select" disabled>
+                <option value="low">Low demand</option>
+                <option value="moderate">Moderate demand</option>
+                <option value="high">High demand</option>
+                <option value="custom">Custom demand</option>
+            </select>
+
+            <div id="vehicle-groups" class="vehicle-groups" aria-label="Vehicle groups"></div>
+            <button type="button" id="add-group" class="button button-add" disabled>
+                <span aria-hidden="true">+</span> Add vehicle group
+            </button>
+
+            <div class="demand-total">
+                <span>Total demand</span>
+                <strong id="total-demand">0 veh/h</strong>
+            </div>
+            <div class="form-actions">
+                <button type="button" id="optimize-button" class="button button-primary" disabled>
+                    <span id="optimize-label">Optimize Traffic</span><span class="button-arrow" aria-hidden="true">→</span>
+                </button>
+                <button type="button" id="reset-button" class="button button-secondary" disabled>Reset</button>
+            </div>
+            <p id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true">
+                Loading the road network and scenarios…
+            </p>
+            <noscript><p class="feedback">Enable JavaScript to use the interactive map and traffic controls.</p></noscript>
+        </aside>
+
+        <div class="workspace">
+            <section class="panel maps-panel" aria-labelledby="maps-title">
+                <div class="maps-heading">
+                    <div class="section-heading">
+                        <h2 id="maps-title">Traffic maps</h2>
+                        <p>In Compare mode, the maps pan and zoom together.</p>
+                    </div>
+                    <div id="map-tabs" class="map-tabs" role="group" aria-label="Map viewing mode">
+                        <button type="button" data-mode="before" aria-pressed="false" aria-controls="map-before-panel">Before</button>
+                        <button type="button" data-mode="after" aria-pressed="false" aria-controls="map-after-panel">After</button>
+                        <button type="button" data-mode="compare" aria-pressed="true" aria-controls="maps">Compare</button>
+                    </div>
+                </div>
+
+                <div class="selection-bar">
+                    <p id="selection-status" role="status" aria-live="polite" hidden></p>
+                    <button type="button" class="button button-secondary" id="cancel-selection" hidden>Cancel selection</button>
+                </div>
+
+                <div id="maps" class="maps-grid">
+                    <section id="map-before-panel" class="map-panel" aria-labelledby="map-before-title">
+                        <h3 id="map-before-title" class="map-panel-title">Before optimization</h3>
+                        <div id="map-before" class="map-canvas" aria-label="Map of initial traffic"></div>
+                    </section>
+                    <section id="map-after-panel" class="map-panel" aria-labelledby="map-after-title">
+                        <h3 id="map-after-title" class="map-panel-title">After optimization</h3>
+                        <div id="map-after" class="map-canvas" aria-label="Map of optimized traffic"></div>
+                    </section>
+                </div>
+
+                <div class="traffic-legend" role="group" aria-labelledby="traffic-legend-title">
+                    <p id="traffic-legend-title">Modeled capacity utilization</p>
+                    <ul>
+                        <li><span class="swatch swatch-none" aria-hidden="true"></span>No traffic</li>
+                        <li><span class="swatch swatch-green" aria-hidden="true"></span>Up to 50%</li>
+                        <li><span class="swatch swatch-yellow" aria-hidden="true"></span>&gt;50% to 80%</li>
+                        <li><span class="swatch swatch-orange" aria-hidden="true"></span>&gt;80% to 100%</li>
+                        <li><span class="swatch swatch-red" aria-hidden="true"></span>Over 100%</li>
+                    </ul>
+                    <p class="legend-note">Overlapping roads show the highest utilization. Select a road to inspect its directed edges.</p>
+                </div>
+            </section>
+
+            <section class="panel results-panel" aria-labelledby="results-title">
+                <div class="results-heading">
+                    <div class="section-heading">
+                        <h2 id="results-title">Optimization results</h2>
+                    </div>
+                    <dl class="results-highlights">
+                        <div>
+                            <dt>Travel time reduction</dt>
+                            <dd id="reduction">—</dd>
+                        </div>
+                        <div>
+                            <dt>Assigned demand</dt>
+                            <dd id="assigned">—</dd>
+                        </div>
+                    </dl>
+                </div>
+                <table class="results-table">
+                    <thead>
+                        <tr><th scope="col">Measure</th><th scope="col">Before</th><th scope="col">After</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">Total system travel time <span class="metric-unit">(vehicle-hours)</span></th>
+                            <td id="initial-total">—</td>
+                            <td id="optimized-total">—</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Average travel time</th>
+                            <td id="initial-average">—</td>
+                            <td id="optimized-average">—</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Directed segments over capacity</th>
+                            <td id="initial-over">—</td>
+                            <td id="optimized-over">—</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <dl class="solver-summary">
+                    <div><dt>Status</dt><dd id="solver-status">Awaiting optimization</dd></div>
+                    <div><dt>Iterations</dt><dd id="iterations">—</dd></div>
+                    <div><dt>Solver time</dt><dd id="solver-time">—</dd></div>
+                </dl>
+            </section>
+
+            <footer class="model-note">
+                Road network from OpenStreetMap. Traffic demand is simulated. Capacities and travel times are estimates from a static assignment model.
+            </footer>
+        </div>
+    </main>
+</body>
+</html>

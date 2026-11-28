@@ -1,0 +1,125 @@
+{
+  "prishtina": {
+    "nodes": 5417,
+    "directed_edges": 11532,
+    "directed_edge_length_km": 1180.947,
+    "zero_length_edges": 0,
+    "one_way_edges": 1254,
+    "self_loop_edges": 21,
+    "ordered_node_pairs_with_parallel_edges": 27,
+    "directed_edges_in_parallel_groups": 54,
+    "weakly_connected_components": 39,
+    "largest_weak_component_nodes": 5233,
+    "strongly_connected_components": 97,
+    "largest_strong_component_nodes": 5141,
+    "edges_by_highway_class": {
+      "living_street": 140,
+      "motorway": 74,
+      "motorway_link": 26,
+      "primary": 434,
+      "primary_link": 13,
+      "residential": 8741,
+      "road": 6,
+      "secondary": 442,
+      "secondary_link": 21,
+      "tertiary": 1252,
+      "tertiary_link": 12,
+      "trunk": 205,
+      "trunk_link": 71,
+      "unclassified": 95
+    },
+    "edges_with_maxspeed_tag": 1874,
+    "edges_with_directional_maxspeed_tag": 76,
+    "edges_with_lanes_tag": 2687,
+    "edges_with_directional_lanes_tag": 212,
+    "edges_by_speed_source": {
+      "posted": 1867,
+      "class_median": 9659,
+      "fallback": 6
+    },
+    "speed_range_kph": [
+      5.0,
+      120.0
+    ],
+    "free_flow_travel_time_range_seconds": [
+      0.007598782314320142,
+      157.94418275554133
+    ],
+    "osm_retrieved_at_utc": "2026-11-26T20:47:19+00:00",
+    "osm_endpoint": "https://overpass-api.de/api",
+    "network_type": "drive"
+  },
+  "teaching_area": {
+    "nodes": 16,
+    "directed_edges": 26,
+    "directed_edge_length_km": 1.212,
+    "zero_length_edges": 0,
+    "one_way_edges": 14,
+    "self_loop_edges": 0,
+    "ordered_node_pairs_with_parallel_edges": 0,
+    "directed_edges_in_parallel_groups": 0,
+    "weakly_connected_components": 1,
+    "largest_weak_component_nodes": 16,
+    "strongly_connected_components": 1,
+    "largest_strong_component_nodes": 16,
+    "edges_by_highway_class": {
+      "primary": 3,
+      "residential": 13,
+      "secondary": 10
+    },
+    "edges_with_maxspeed_tag": 10,
+    "edges_with_directional_maxspeed_tag": 0,
+    "edges_with_lanes_tag": 13,
+    "edges_with_directional_lanes_tag": 0,
+    "edges_by_speed_source": {
+      "posted": 10,
+      "class_median": 16,
+      "fallback": 0
+    },
+    "speed_range_kph": [
+      30.0,
+      40.0
+    ],
+    "free_flow_travel_time_range_seconds": [
+      0.6955577408240508,
+      21.684330667356953
+    ],
+    "origin_osm_node": 13668486183,
+    "destination_osm_node": 13203303789,
+    "example_directed_routes_by_figure_label": [
+      [
+        "O",
+        "N2",
+        "N4",
+        "N5",
+        "D"
+      ],
+      [
+        "O",
+        "N11",
+        "N6",
+        "N3",
+        "N1",
+        "D"
+      ]
+    ],
+    "osm_node_ids_by_figure_label": {
+      "O": 13668486183,
+      "D": 13203303789,
+      "N1": 29675322,
+      "N2": 639142381,
+      "N3": 1388845958,
+      "N4": 1394139130,
+      "N5": 1394139310,
+      "N6": 2857068306,
+      "N7": 2857068307,
+      "N8": 2857068308,
+      "N9": 3423410947,
+      "N10": 3430100230,
+      "N11": 6277452352,
+      "N12": 13274149372,
+      "N13": 13274149373,
+      "N14": 13668486184
+    }
+  }
+}

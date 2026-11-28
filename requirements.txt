@@ -1,0 +1,5 @@
+osmnx==2.2.0
+networkx==3.7
+matplotlib==3.11.2
+shapely==2.2.0
+Flask==3.1.3
