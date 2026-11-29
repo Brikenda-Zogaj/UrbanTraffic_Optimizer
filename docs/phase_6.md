@@ -58,6 +58,8 @@ The Before and After route lists show the assigned vehicles per hour and the per
 
 Filtering uses the existing optimization response in the browser. Colors and the main results table still use total network traffic. If several directed edges share a visible stroke, the highlighted stroke shows the highest total utilization among the selected directed edges represented there. The popup still offers the individual keyed edges. [Solver path tracking](phase_4.md#algorithm-and-implementation) · [API route fields](phase_5.md#optimization-request-and-response)
 
+Vehicle rates are displayed as whole numbers, with `≈` marking approximate values. Within each route list, the remaining whole vehicles after rounding down go to the routes with the largest fractional remainders, so the displayed allocations add up to the rounded group demand. Route shares and utilization are calculated from full-precision values.
+
 ## Using the application
 
 1. Launch Flask using the [Linux or Windows instructions](../README.md) and open the local root page in a browser.

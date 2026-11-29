@@ -49,7 +49,6 @@ const fieldIds = {
     "initial-over": ["initial_above_capacity_count", 0, ""],
     "optimized-over": ["optimized_above_capacity_count", 0, ""],
     reduction: ["improvement_percent", 2, "%"],
-    assigned: ["assigned_demand_veh_per_hour", null, " veh/h"],
     iterations: ["iterations", 0, ""],
     "solver-time": ["execution_seconds", 3, " s"],
 };
@@ -64,6 +63,29 @@ function numberLabel(value, places = null) {
         maximumFractionDigits: places ?? 3,
         minimumFractionDigits: places ?? 0,
     }).format(value);
+}
+
+function vehicleRateLabel(value, displayedValue = Math.round(value)) {
+    const approximation = value === displayedValue ? "" : "≈ ";
+    return `${approximation}${numberLabel(displayedValue, 0)} veh/h`;
+}
+
+function roundRouteAllocations(routes, demand) {
+    const allocations = [];
+    const remainders = [];
+    let vehiclesRemaining = Math.round(demand);
+    for (const [index, route] of routes.entries()) {
+        const wholeVehicles = Math.floor(route.flow_veh_per_hour);
+        allocations.push(wholeVehicles);
+        vehiclesRemaining -= wholeVehicles;
+        remainders.push({index, fraction: route.flow_veh_per_hour - wholeVehicles});
+    }
+    // Give the remaining vehicles to the largest fractions, breaking ties in route order.
+    remainders.sort((first, second) => second.fraction - first.fraction || first.index - second.index);
+    for (let index = 0; index < vehiclesRemaining; index += 1) {
+        allocations[remainders[index].index] += 1;
+    }
+    return allocations;
 }
 
 function element(tag, className, text) {
@@ -327,7 +349,7 @@ function showRoad(map, position, coincident, side) {
         title.textContent = edge.name || "Unnamed road";
         details.replaceChildren();
         details.append(element("p", "popup-direction", `${directionLabel(edge)} · ${edge.u} → ${edge.v}`));
-        details.append(element("p", "", `Estimated capacity: ${numberLabel(edge.capacity_veh_per_hour)} veh/h`));
+        details.append(element("p", "", `Estimated capacity: ${vehicleRateLabel(edge.capacity_veh_per_hour)}`));
         const data = edgeResults.get(edge.edge_id);
         if (!data) {
             details.append(element("p", "", `Free-flow time: ${numberLabel(edge.free_flow_time_s, 2)} s`));
@@ -337,7 +359,7 @@ function showRoad(map, position, coincident, side) {
         const table = element("table");
         const values = [
             ["Measure", "Before", "After"],
-            ["Flow", `${numberLabel(data.initial_flow_veh_per_hour)} veh/h`, `${numberLabel(data.optimized_flow_veh_per_hour)} veh/h`],
+            ["Flow", vehicleRateLabel(data.initial_flow_veh_per_hour), vehicleRateLabel(data.optimized_flow_veh_per_hour)],
             ["Utilization", `${numberLabel(data.initial_flow_to_capacity_ratio * 100, 1)}%`, `${numberLabel(data.optimized_flow_to_capacity_ratio * 100, 1)}%`],
             ["Travel time", `${numberLabel(data.initial_travel_time_s, 2)} s`, `${numberLabel(data.optimized_travel_time_s, 2)} s`],
         ];
@@ -642,13 +664,14 @@ function showTotal() {
         const demand = Number(group.demand_veh_per_hour);
         if (Number.isFinite(demand) && demand > 0) total += demand;
     }
-    byId("total-demand").textContent = `${numberLabel(total)} veh/h`;
+    byId("total-demand").textContent = vehicleRateLabel(total);
 }
 
 function showMetrics() {
     for (const [id, [key, places, unit]] of Object.entries(fieldIds)) {
         byId(id).textContent = results ? numberLabel(results[key], places) + unit : "—";
     }
+    byId("assigned").textContent = results ? vehicleRateLabel(results.assigned_demand_veh_per_hour) : "—";
     const status = byId("solver-status");
     status.textContent = results ? (statusLabels[results.status] || results.status) : "Awaiting optimization";
     status.dataset.status = results?.status || "";
@@ -668,14 +691,16 @@ function renderRoutePanel() {
     for (const side of ["before", "after"]) {
         const list = byId(`od-${side}-routes`);
         list.replaceChildren();
-        for (const [index, route] of routesForSide(side).entries()) {
+        const routes = routesForSide(side);
+        const displayedAllocations = roundRouteAllocations(routes, selectedGroup.demand_veh_per_hour);
+        for (const [index, route] of routes.entries()) {
             const row = element("button", "route-choice");
             row.type = "button";
             row.setAttribute("aria-pressed", "false");
             row.append(element("span", "", `Route ${index + 1}`));
             const numbers = element("span");
             numbers.append(
-                element("strong", "route-flow", `${numberLabel(route.flow_veh_per_hour)} veh/h`),
+                element("strong", "route-flow", vehicleRateLabel(route.flow_veh_per_hour, displayedAllocations[index])),
                 element("span", "route-share", `${numberLabel(route.demand_percentage, 1)}%`),
             );
             row.append(numbers);
