@@ -199,6 +199,15 @@ class FlaskApiTests(unittest.TestCase):
                     self.assert_error(response, 400)
             solver.assert_not_called()
 
+    def test_finite_demand_exceeding_numeric_range_returns_422(self):
+        for demand in (6e63, 1e70):
+            with self.subTest(demand=demand):
+                response = self.post_pairs([
+                    od_pair(node_endpoint(WEST_NODE), node_endpoint(EAST_NODE), demand)
+                ])
+                self.assert_error(response, 422)
+                self.assertIn("numerical range", response.get_json()["error"])
+
     def test_unknown_node_bad_coordinates_and_same_node_are_rejected(self):
         invalid_pairs = [
             od_pair(node_endpoint(-1), node_endpoint(EAST_NODE), 100),

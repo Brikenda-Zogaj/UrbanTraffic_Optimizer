@@ -136,6 +136,8 @@ def total_system_travel_time(edge_flows, edge_travel_times):
         flow = _nonnegative_number(flow, "Flow")
         travel_time = _nonnegative_number(edge_travel_times[edge], "Travel time")
         vehicle_seconds += flow * travel_time
+    if not isfinite(vehicle_seconds):
+        raise OverflowError("The total system travel time exceeds floating-point range.")
     return vehicle_seconds / 3600
 
 

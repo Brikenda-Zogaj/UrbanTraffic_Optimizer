@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Flask connects the traffic model to HTTP. Its route decorators associate each URL and HTTP method with a Python function. That function reads and validates input when needed, calls the existing computational model, and returns JSON with the corresponding HTTP status. The future frontend can fetch road geometry once and use the endpoint results to display traffic on the same directed edges before and after optimization.
+Flask connects the traffic model to HTTP. Its route decorators associate each URL and HTTP method with a Python function. The API functions read and validate input when needed, call the existing computational model, and return JSON with the corresponding HTTP status. The frontend fetches road geometry once and uses the endpoint results to display traffic on the same directed edges before and after optimization.
 
 ## Startup and request processing
 
@@ -10,14 +10,16 @@ The `create_app()` function creates a Flask application and loads the saved Pris
 
 For optimization, the server resolves the endpoints and validates each origin–destination pair before handing it to [Frank–Wolfe](../frank_wolfe.py). The solver uses [Dijkstra](../dijkstra.py) to assign the initial free-flow traffic and choose routes with marginal costs during the iterations. [BPR](../bpr.py) supplies ordinary travel times and marginal costs. The response reports aggregate directed-edge flows and their associated times, the objective values, and the convergence history.
 
-## API endpoints
+## HTTP endpoints
 
 | Method and route | Result |
 | --- | --- |
-| `GET /` | Health response with `{"status": "ok"}`. |
+| `GET /` | HTML application interface. |
 | `GET /api/network` | GeoJSON for the Prishtina study road network, with bounds, the study area, and network statistics. |
 | `GET /api/scenarios` | The saved simulated low, moderate, and high demand scenarios and their original OD pairs. |
 | `POST /api/optimization` | Initial and optimized traffic for the supplied OD pairs, together with performance and convergence metrics. |
+
+During Phase 5, the root route returned `{"status": "ok"}` as a health response. Phase 6 connected the HTML interface to that route and preserved the three API routes. [Frontend integration](phase_6.md)
 
 ### Network response
 
@@ -233,7 +235,7 @@ In a second terminal, run `curl http://127.0.0.1:5000/api/scenarios`.
 
 ## Verification
 
-The local Flask development server returned HTTP 200 for the health, network, and scenario requests. The network response contained 5,417 nodes and 11,532 directed road features with bounds `[21.102005, 42.6140115, 21.2019959, 42.7049983]`. An empty OD list returned HTTP 400.
+The Phase 5 local Flask development server returned HTTP 200 for the health, network, and scenario requests. The network response contained 5,417 nodes and 11,532 directed road features with bounds `[21.102005, 42.6140115, 21.2019959, 42.7049983]`. An empty OD list returned HTTP 400.
 
 All three saved scenarios returned HTTP 200 and reproduced the [Phase 4 results](frank_wolfe_results.json). The solver timings below are from the local HTTP requests.
 

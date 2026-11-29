@@ -1,0 +1,461 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <key id="d26" for="edge" attr.name="ref" attr.type="string" />
+  <key id="d25" for="edge" attr.name="maxspeed" attr.type="string" />
+  <key id="d24" for="edge" attr.name="geometry" attr.type="string" />
+  <key id="d23" for="edge" attr.name="travel_time" attr.type="string" />
+  <key id="d22" for="edge" attr.name="speed_source" attr.type="string" />
+  <key id="d21" for="edge" attr.name="speed_kph" attr.type="string" />
+  <key id="d20" for="edge" attr.name="length" attr.type="string" />
+  <key id="d19" for="edge" attr.name="reversed" attr.type="string" />
+  <key id="d18" for="edge" attr.name="oneway" attr.type="string" />
+  <key id="d17" for="edge" attr.name="name" attr.type="string" />
+  <key id="d16" for="edge" attr.name="lanes" attr.type="string" />
+  <key id="d15" for="edge" attr.name="highway" attr.type="string" />
+  <key id="d14" for="edge" attr.name="osmid" attr.type="string" />
+  <key id="d13" for="node" attr.name="highway" attr.type="string" />
+  <key id="d12" for="node" attr.name="street_count" attr.type="string" />
+  <key id="d11" for="node" attr.name="x" attr.type="string" />
+  <key id="d10" for="node" attr.name="y" attr.type="string" />
+  <key id="d9" for="graph" attr.name="study_polygon_wkt" attr.type="string" />
+  <key id="d8" for="graph" attr.name="study_area" attr.type="string" />
+  <key id="d7" for="graph" attr.name="simplified" attr.type="string" />
+  <key id="d6" for="graph" attr.name="candidate_polygon_wkt" attr.type="string" />
+  <key id="d5" for="graph" attr.name="network_type" attr.type="string" />
+  <key id="d4" for="graph" attr.name="osm_endpoint" attr.type="string" />
+  <key id="d3" for="graph" attr.name="osm_retrieved_at_utc" attr.type="string" />
+  <key id="d2" for="graph" attr.name="crs" attr.type="string" />
+  <key id="d1" for="graph" attr.name="created_with" attr.type="string" />
+  <key id="d0" for="graph" attr.name="created_date" attr.type="string" />
+  <graph edgedefault="directed">
+    <node id="6277452352">
+      <data key="d10">42.6553918</data>
+      <data key="d11">21.15573</data>
+      <data key="d12">2</data>
+    </node>
+    <node id="3423410947">
+      <data key="d10">42.6552304</data>
+      <data key="d11">21.1557064</data>
+      <data key="d13">traffic_signals</data>
+      <data key="d12">2</data>
+    </node>
+    <node id="3430100230">
+      <data key="d10">42.6551021</data>
+      <data key="d11">21.1559006</data>
+      <data key="d12">3</data>
+    </node>
+    <node id="1388845958">
+      <data key="d10">42.6559141</data>
+      <data key="d11">21.1553984</data>
+      <data key="d12">4</data>
+    </node>
+    <node id="2857068306">
+      <data key="d10">42.6555216</data>
+      <data key="d11">21.1556484</data>
+      <data key="d12">4</data>
+    </node>
+    <node id="2857068307">
+      <data key="d10">42.6555404</data>
+      <data key="d11">21.1557145</data>
+      <data key="d12">2</data>
+    </node>
+    <node id="2857068308">
+      <data key="d10">42.6555979</data>
+      <data key="d11">21.1559135</data>
+      <data key="d12">2</data>
+    </node>
+    <node id="1394139130">
+      <data key="d10">42.6548474</data>
+      <data key="d11">21.1546679</data>
+      <data key="d12">3</data>
+    </node>
+    <node id="13668486183">
+      <data key="d10">42.6551867</data>
+      <data key="d11">21.1558513</data>
+      <data key="d12">4</data>
+    </node>
+    <node id="13668486184">
+      <data key="d10">42.6550742</data>
+      <data key="d11">21.1557911</data>
+      <data key="d12">3</data>
+    </node>
+    <node id="639142381">
+      <data key="d10">42.6551583</data>
+      <data key="d11">21.155742</data>
+      <data key="d12">4</data>
+    </node>
+    <node id="13203303789">
+      <data key="d10">42.6565734</data>
+      <data key="d11">21.1548803</data>
+      <data key="d12">4</data>
+    </node>
+    <node id="1394139310">
+      <data key="d10">42.6560525</data>
+      <data key="d11">21.1532962</data>
+      <data key="d12">4</data>
+    </node>
+    <node id="29675322">
+      <data key="d10">42.6565998</data>
+      <data key="d11">21.1549583</data>
+      <data key="d12">3</data>
+    </node>
+    <node id="13274149372">
+      <data key="d10">42.6554895</data>
+      <data key="d11">21.1555472</data>
+      <data key="d12">3</data>
+    </node>
+    <node id="13274149373">
+      <data key="d10">42.6558847</data>
+      <data key="d11">21.1553043</data>
+      <data key="d12">3</data>
+    </node>
+    <edge source="6277452352" target="2857068306" id="0">
+      <data key="d14">47120917</data>
+      <data key="d15">secondary</data>
+      <data key="d16">2</data>
+      <data key="d17">Robert Doll</data>
+      <data key="d18">True</data>
+      <data key="d19">False</data>
+      <data key="d20">15.901085234177348</data>
+      <data key="d21">40.0</data>
+      <data key="d22">class_median</data>
+      <data key="d23">1.4310976710759613</data>
+      <data key="d24">LINESTRING (21.15573 42.6553918, 21.1556484 42.6555216)</data>
+    </edge>
+    <edge source="3423410947" target="639142381" id="0">
+      <data key="d14">670328594</data>
+      <data key="d15">secondary</data>
+      <data key="d16">2</data>
+      <data key="d25">40</data>
+      <data key="d17">Robert Doll</data>
+      <data key="d18">True</data>
+      <data key="d19">False</data>
+      <data key="d20">8.529393765260826</data>
+      <data key="d21">40.0</data>
+      <data key="d22">posted</data>
+      <data key="d23">0.7676454388734744</data>
+      <data key="d24">LINESTRING (21.1557064 42.6552304, 21.155742 42.6551583)</data>
+    </edge>
+    <edge source="3430100230" target="13668486183" id="0">
+      <data key="d14">670328595</data>
+      <data key="d15">secondary</data>
+      <data key="d16">2</data>
+      <data key="d25">40</data>
+      <data key="d17">Robert Doll</data>
+      <data key="d18">True</data>
+      <data key="d19">False</data>
+      <data key="d20">10.234637893499645</data>
+      <data key="d21">40.0</data>
+      <data key="d22">posted</data>
+      <data key="d23">0.9211174104149681</data>
+      <data key="d24">LINESTRING (21.1559006 42.6551021, 21.1558513 42.6551867)</data>
+    </edge>
+    <edge source="1388845958" target="29675322" id="0">
+      <data key="d14">47120917</data>
+      <data key="d15">secondary</data>
+      <data key="d16">2</data>
+      <data key="d17">Robert Doll</data>
+      <data key="d18">True</data>
+      <data key="d19">False</data>
+      <data key="d20">84.31389175038714</data>
+      <data key="d21">40.0</data>
+      <data key="d22">class_median</data>
+      <data key="d23">7.588250257534843</data>
+      <data key="d24">LINESTRING (21.1553984 42.6559141, 21.1551772 42.6562609, 21.1549583 42.6565998)</data>
+    </edge>
+    <edge source="2857068306" target="1388845958" id="0">
+      <data key="d14">47120917</data>
+      <data key="d15">secondary</data>
+      <data key="d16">2</data>
+      <data key="d17">Robert Doll</data>
+      <data key="d18">True</data>
+      <data key="d19">False</data>
+      <data key="d20">48.195162920733786</data>
+      <data key="d21">40.0</data>
+      <data key="d22">class_median</data>
+      <data key="d23">4.337564662866041</data>
+      <data key="d24">LINESTRING (21.1556484 42.6555216, 21.1553984 42.6559141)</data>
+    </edge>
+    <edge source="2857068306" target="13274149372" id="0">
+      <data key="d14">1446734792</data>
+      <data key="d15">residential</data>
+      <data key="d17">Robert Doll</data>
+      <data key="d18">False</data>
+      <data key="d19">False</data>
+      <data key="d20">9.012794274974464</data>
+      <data key="d21">30.0</data>
+      <data key="d22">class_median</data>
+      <data key="d23">1.0815353129969358</data>
+      <data key="d24">LINESTRING (21.1556484 42.6555216, 21.1555472 42.6554895)</data>
+    </edge>
+    <edge source="2857068306" target="2857068307" id="0">
+      <data key="d14">281728113</data>
+      <data key="d15">residential</data>
+      <data key="d17">Robert Doll</data>
+      <data key="d18">False</data>
+      <data key="d19">False</data>
+      <data key="d20">5.796314506867089</data>
+      <data key="d21">30.0</data>
+      <data key="d22">class_median</data>
+      <data key="d23">0.6955577408240508</data>
+      <data key="d24">LINESTRING (21.1556484 42.6555216, 21.1556889 42.6555327, 21.1557145 42.6555404)</data>
+    </edge>
+    <edge source="2857068307" target="2857068308" id="0">
+      <data key="d14">722368060</data>
+      <data key="d15">residential</data>
+      <data key="d17">Robert Doll</data>
+      <data key="d18">False</data>
+      <data key="d19">False</data>
+      <data key="d20">17.48464009481798</data>
+      <data key="d21">30.0</data>
+      <data key="d22">class_median</data>
+      <data key="d23">2.098156811378158</data>
+      <data key="d24">LINESTRING (21.1557145 42.6555404, 21.1559135 42.6555979)</data>
+    </edge>
+    <edge source="2857068307" target="2857068306" id="0">
+      <data key="d14">281728113</data>
+      <data key="d15">residential</data>
+      <data key="d17">Robert Doll</data>
+      <data key="d18">False</data>
+      <data key="d19">True</data>
+      <data key="d20">5.796314506867089</data>
+      <data key="d21">30.0</data>
+      <data key="d22">class_median</data>
+      <data key="d23">0.6955577408240508</data>
+      <data key="d24">LINESTRING (21.1557145 42.6555404, 21.1556889 42.6555327, 21.1556484 42.6555216)</data>
+    </edge>
+    <edge source="2857068308" target="2857068307" id="0">
+      <data key="d14">722368060</data>
+      <data key="d15">residential</data>
+      <data key="d17">Robert Doll</data>
+      <data key="d18">False</data>
+      <data key="d19">True</data>
+      <data key="d20">17.48464009481798</data>
+      <data key="d21">30.0</data>
+      <data key="d22">class_median</data>
+      <data key="d23">2.098156811378158</data>
+      <data key="d24">LINESTRING (21.1559135 42.6555979, 21.1557145 42.6555404)</data>
+    </edge>
+    <edge source="1394139130" target="1394139310" id="0">
+      <data key="d14">125550034</data>
+      <data key="d15">residential</data>
+      <data key="d17">Musa Tolaj</data>
+      <data key="d18">False</data>
+      <data key="d19">False</data>
+      <data key="d20">180.70275556130792</data>
+      <data key="d21">30.0</data>
+      <data key="d22">class_median</data>
+      <data key="d23">21.684330667356953</data>
+      <data key="d24">LINESTRING (21.1546679 42.6548474, 21.1546517 42.6548819, 21.1546348 42.6549178, 21.1545862 42.6550088, 21.1545008 42.6551178, 21.1544217 42.6552043, 21.1542989 42.6553448, 21.1541383 42.6555242, 21.1539795 42.6557106, 21.1538758 42.6558142, 21.1538047 42.6558643, 21.153722 42.6559086, 21.1536436 42.6559374, 21.1535288 42.6559729, 21.1532962 42.6560525)</data>
+    </edge>
+    <edge source="13668486183" target="639142381" id="0">
+      <data key="d14">670754367</data>
+      <data key="d15">primary</data>
+      <data key="d16">3</data>
+      <data key="d25">40</data>
+      <data key="d17">Bulevardi Bill Klinton</data>
+      <data key="d18">True</data>
+      <data key="d26">N-9;N-25</data>
+      <data key="d19">False</data>
+      <data key="d20">9.479776362402447</data>
+      <data key="d21">40.0</data>
+      <data key="d22">posted</data>
+      <data key="d23">0.8531798726162203</data>
+      <data key="d24">LINESTRING (21.1558513 42.6551867, 21.155742 42.6551583)</data>
+    </edge>
+    <edge source="13668486183" target="6277452352" id="0">
+      <data key="d14">670328595</data>
+      <data key="d15">secondary</data>
+      <data key="d16">2</data>
+      <data key="d25">40</data>
+      <data key="d17">Robert Doll</data>
+      <data key="d18">True</data>
+      <data key="d19">False</data>
+      <data key="d20">24.874843190050406</data>
+      <data key="d21">40.0</data>
+      <data key="d22">posted</data>
+      <data key="d23">2.2387358871045366</data>
+      <data key="d24">LINESTRING (21.1558513 42.6551867, 21.1558079 42.6552552, 21.1557585 42.6553434, 21.15573 42.6553918)</data>
+    </edge>
+    <edge source="13668486184" target="3430100230" id="0">
+      <data key="d14">1358132788</data>
+      <data key="d15">primary</data>
+      <data key="d16">3</data>
+      <data key="d25">40</data>
+      <data key="d17">Bulevardi Bill Klinton</data>
+      <data key="d18">True</data>
+      <data key="d26">N-9;N-25</data>
+      <data key="d19">False</data>
+      <data key="d20">9.476865053750185</data>
+      <data key="d21">40.0</data>
+      <data key="d22">posted</data>
+      <data key="d23">0.8529178548375167</data>
+      <data key="d24">LINESTRING (21.1557911 42.6550742, 21.1559006 42.6551021)</data>
+    </edge>
+    <edge source="639142381" target="13668486184" id="0">
+      <data key="d14">670328594</data>
+      <data key="d15">secondary</data>
+      <data key="d16">2</data>
+      <data key="d25">40</data>
+      <data key="d17">Robert Doll</data>
+      <data key="d18">True</data>
+      <data key="d19">False</data>
+      <data key="d20">10.177095965439024</data>
+      <data key="d21">40.0</data>
+      <data key="d22">posted</data>
+      <data key="d23">0.9159386368895122</data>
+      <data key="d24">LINESTRING (21.155742 42.6551583, 21.1557911 42.6550742)</data>
+    </edge>
+    <edge source="639142381" target="1394139130" id="0">
+      <data key="d14">732183921</data>
+      <data key="d15">primary</data>
+      <data key="d16">3</data>
+      <data key="d25">40</data>
+      <data key="d17">Bulevardi Bill Klinton</data>
+      <data key="d18">True</data>
+      <data key="d26">N-9;N-25</data>
+      <data key="d19">False</data>
+      <data key="d20">94.39681991996228</data>
+      <data key="d21">40.0</data>
+      <data key="d22">posted</data>
+      <data key="d23">8.495713792796606</data>
+      <data key="d24">LINESTRING (21.155742 42.6551583, 21.1555903 42.6551138, 21.1555136 42.6550925, 21.1546679 42.6548474)</data>
+    </edge>
+    <edge source="13203303789" target="29675322" id="0">
+      <data key="d14">1167786808</data>
+      <data key="d15">residential</data>
+      <data key="d17">Besa Imami</data>
+      <data key="d18">False</data>
+      <data key="d19">True</data>
+      <data key="d20">7.0216150640364985</data>
+      <data key="d21">30.0</data>
+      <data key="d22">class_median</data>
+      <data key="d23">0.8425938076843799</data>
+      <data key="d24">LINESTRING (21.1548803 42.6565734, 21.1549583 42.6565998)</data>
+    </edge>
+    <edge source="13203303789" target="1394139310" id="0">
+      <data key="d14">1167786808</data>
+      <data key="d15">residential</data>
+      <data key="d17">Besa Imami</data>
+      <data key="d18">False</data>
+      <data key="d19">False</data>
+      <data key="d20">142.04066484733207</data>
+      <data key="d21">30.0</data>
+      <data key="d22">class_median</data>
+      <data key="d23">17.044879781679846</data>
+      <data key="d24">LINESTRING (21.1548803 42.6565734, 21.1548242 42.6565531, 21.154693 42.6565039, 21.1537713 42.656181, 21.1532962 42.6560525)</data>
+    </edge>
+    <edge source="13203303789" target="13274149373" id="0">
+      <data key="d14">1436511312</data>
+      <data key="d15">secondary</data>
+      <data key="d16">2</data>
+      <data key="d25">40</data>
+      <data key="d17">Robert Doll</data>
+      <data key="d18">True</data>
+      <data key="d19">False</data>
+      <data key="d20">84.0639073439267</data>
+      <data key="d21">40.0</data>
+      <data key="d22">posted</data>
+      <data key="d23">7.565751660953403</data>
+      <data key="d24">LINESTRING (21.1548803 42.6565734, 21.1550881 42.6562365, 21.1553043 42.6558847)</data>
+    </edge>
+    <edge source="1394139310" target="1394139130" id="0">
+      <data key="d14">125550034</data>
+      <data key="d15">residential</data>
+      <data key="d17">Musa Tolaj</data>
+      <data key="d18">False</data>
+      <data key="d19">True</data>
+      <data key="d20">180.70275556130792</data>
+      <data key="d21">30.0</data>
+      <data key="d22">class_median</data>
+      <data key="d23">21.684330667356953</data>
+      <data key="d24">LINESTRING (21.1532962 42.6560525, 21.1535288 42.6559729, 21.1536436 42.6559374, 21.153722 42.6559086, 21.1538047 42.6558643, 21.1538758 42.6558142, 21.1539795 42.6557106, 21.1541383 42.6555242, 21.1542989 42.6553448, 21.1544217 42.6552043, 21.1545008 42.6551178, 21.1545862 42.6550088, 21.1546348 42.6549178, 21.1546517 42.6548819, 21.1546679 42.6548474)</data>
+    </edge>
+    <edge source="1394139310" target="13203303789" id="0">
+      <data key="d14">1167786808</data>
+      <data key="d15">residential</data>
+      <data key="d17">Besa Imami</data>
+      <data key="d18">False</data>
+      <data key="d19">True</data>
+      <data key="d20">142.04066484733207</data>
+      <data key="d21">30.0</data>
+      <data key="d22">class_median</data>
+      <data key="d23">17.044879781679846</data>
+      <data key="d24">LINESTRING (21.1532962 42.6560525, 21.1537713 42.656181, 21.154693 42.6565039, 21.1548242 42.6565531, 21.1548803 42.6565734)</data>
+    </edge>
+    <edge source="29675322" target="13203303789" id="0">
+      <data key="d14">1167786808</data>
+      <data key="d15">residential</data>
+      <data key="d17">Besa Imami</data>
+      <data key="d18">False</data>
+      <data key="d19">False</data>
+      <data key="d20">7.0216150640364985</data>
+      <data key="d21">30.0</data>
+      <data key="d22">class_median</data>
+      <data key="d23">0.8425938076843799</data>
+      <data key="d24">LINESTRING (21.1549583 42.6565998, 21.1548803 42.6565734)</data>
+    </edge>
+    <edge source="13274149372" target="3423410947" id="0">
+      <data key="d14">1436511312</data>
+      <data key="d15">secondary</data>
+      <data key="d16">2</data>
+      <data key="d25">40</data>
+      <data key="d17">Robert Doll</data>
+      <data key="d18">True</data>
+      <data key="d19">False</data>
+      <data key="d20">31.615622815534678</data>
+      <data key="d21">40.0</data>
+      <data key="d22">posted</data>
+      <data key="d23">2.845406053398121</data>
+      <data key="d24">LINESTRING (21.1555472 42.6554895, 21.1557064 42.6552304)</data>
+    </edge>
+    <edge source="13274149372" target="2857068306" id="0">
+      <data key="d14">1446734792</data>
+      <data key="d15">residential</data>
+      <data key="d17">Robert Doll</data>
+      <data key="d18">False</data>
+      <data key="d19">True</data>
+      <data key="d20">9.012794274974464</data>
+      <data key="d21">30.0</data>
+      <data key="d22">class_median</data>
+      <data key="d23">1.0815353129969358</data>
+      <data key="d24">LINESTRING (21.1555472 42.6554895, 21.1556484 42.6555216)</data>
+    </edge>
+    <edge source="13274149373" target="13274149372" id="0">
+      <data key="d14">1436511312</data>
+      <data key="d15">secondary</data>
+      <data key="d16">2</data>
+      <data key="d25">40</data>
+      <data key="d17">Robert Doll</data>
+      <data key="d18">True</data>
+      <data key="d19">False</data>
+      <data key="d20">48.22516950888463</data>
+      <data key="d21">40.0</data>
+      <data key="d22">posted</data>
+      <data key="d23">4.340265255799617</data>
+      <data key="d24">LINESTRING (21.1553043 42.6558847, 21.1555472 42.6554895)</data>
+    </edge>
+    <edge source="13274149373" target="1388845958" id="0">
+      <data key="d14">1446734794</data>
+      <data key="d15">residential</data>
+      <data key="d17">Nazmi Mustafa</data>
+      <data key="d18">True</data>
+      <data key="d19">False</data>
+      <data key="d20">8.360828734405807</data>
+      <data key="d21">30.0</data>
+      <data key="d22">class_median</data>
+      <data key="d23">1.0032994481286968</data>
+      <data key="d24">LINESTRING (21.1553043 42.6558847, 21.1553984 42.6559141)</data>
+    </edge>
+    <data key="d0">2026-11-26 20:47:17</data>
+    <data key="d1">OSMnx 2.2.0</data>
+    <data key="d2">epsg:4326</data>
+    <data key="d3">2026-11-26T20:47:19+00:00</data>
+    <data key="d4">https://overpass-api.de/api</data>
+    <data key="d5">drive</data>
+    <data key="d6">POLYGON ((21.09 42.61, 21.22 42.61, 21.22 42.71, 21.09 42.71, 21.09 42.61))</data>
+    <data key="d7">True</data>
+    <data key="d8">teaching_area</data>
+    <data key="d9">POLYGON ((21.1531 42.6546, 21.1561 42.6546, 21.1561 42.6568, 21.1531 42.6568, 21.1531 42.6546))</data>
+  </graph>
+</graphml>

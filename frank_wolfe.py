@@ -1,6 +1,6 @@
 """System-optimal traffic assignment using Frank–Wolfe and the BPR model."""
 
-from math import fsum
+from math import fsum, isfinite
 
 import networkx as nx
 
@@ -161,7 +161,13 @@ def frank_wolfe(
 
         # A linear minimum over the feasible set bounds how far the current
         # convex objective can be from optimality. Divide by 3600 for veh-h.
-        gap = fsum(-change * marginal_costs[edge] for edge, change in direction.items()) / 3600
+        try:
+            gap = fsum(-change * marginal_costs[edge] for edge, change in direction.items()) / 3600
+        except ValueError as error:
+            # fsum raises ValueError when opposite infinite terms occur.
+            raise OverflowError("The optimality gap exceeds floating-point range.") from error
+        if not isfinite(gap):
+            raise OverflowError("The optimality gap exceeds floating-point range.")
         numerical_tolerance = 1e-12 * max(1.0, total)
         if gap < -numerical_tolerance:
             raise RuntimeError("The marginal-cost assignment gave a negative optimality gap.")

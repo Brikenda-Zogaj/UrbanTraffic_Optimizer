@@ -2,5 +2,8 @@
 __pycache__/
 *.py[cod]
 .mpl-cache/
-data/.osm-cache/
+data/.osm-cache/*
+!data/.osm-cache/prishtina_candidate.graphml
 data/*.graphml
+!data/prishtina.graphml
+!data/teaching_area.graphml

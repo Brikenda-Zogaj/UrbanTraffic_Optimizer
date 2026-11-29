@@ -1,0 +1,554 @@
+{
+  "period_hours": 1,
+  "demand_type": "simulated",
+  "city_graph_sha256": "966ca91f96d6e4f01646d602cf5fec9f94811f9cfb223aaf7064195bdc1626b5",
+  "python": "3.12.14",
+  "platform": "Linux x86_64",
+  "repetitions": 7,
+  "warmups_per_scenario": 1,
+  "timing": "Flask's solver execution_seconds, excluding graph startup, request validation and JSON serialization.",
+  "scenarios": {
+    "low": {
+      "assigned_demand_veh_per_hour": 700.0,
+      "initial_total_vehicle_hours": 59.13776814456457,
+      "optimized_total_vehicle_hours": 59.13776814456457,
+      "initial_average_travel_time_s": 304.1370933149035,
+      "optimized_average_travel_time_s": 304.1370933149035,
+      "initial_above_capacity_count": 0,
+      "optimized_above_capacity_count": 0,
+      "improvement_percent": 0.0,
+      "iterations": 0,
+      "status": "initial_optimal",
+      "final_relative_gap": 0.0,
+      "od_pairs": [
+        {
+          "demand_veh_per_hour": 160,
+          "description": "Lidhja e Pejës / Dervish Collaku to Agim Ramadani / Tringë Smajli",
+          "destination": {
+            "node_id": 29675458
+          },
+          "origin": {
+            "node_id": 2253173887
+          }
+        },
+        {
+          "demand_veh_per_hour": 140,
+          "description": "Lidhja e Pejës / Hyrije Hana to Edmond Hoxha / Enver Maloku",
+          "destination": {
+            "node_id": 638878384
+          },
+          "origin": {
+            "node_id": 4144018817
+          }
+        },
+        {
+          "demand_veh_per_hour": 180,
+          "description": "Gjilani / Nekibe Kelmendi (Veternik) to Agim Ramadani / Tringë Smajli",
+          "destination": {
+            "node_id": 29675458
+          },
+          "origin": {
+            "node_id": 316472916
+          }
+        },
+        {
+          "demand_veh_per_hour": 120,
+          "description": "Kadri Zeka / Rrafshi i Kosovës (Veternik) to Bill Klinton / Dëshmorët e Kombit / Eqrem Çabej",
+          "destination": {
+            "node_id": 6778301804
+          },
+          "origin": {
+            "node_id": 606937197
+          }
+        },
+        {
+          "demand_veh_per_hour": 100,
+          "description": "Shkupi / Qendra Spitalore to Agim Ramadani / Tringë Smajli",
+          "destination": {
+            "node_id": 29675458
+          },
+          "origin": {
+            "node_id": 11358466298
+          }
+        }
+      ],
+      "trial_seconds": [
+        0.29636890500000845,
+        0.29958182999985183,
+        0.2917879249998805,
+        0.28472804700004417,
+        0.2870501760000934,
+        0.34662671000000955,
+        0.28754451500003597
+      ],
+      "median_solver_seconds": 0.2917879249998805,
+      "history": [
+        {
+          "iteration": 0,
+          "optimality_gap": 0.0,
+          "relative_gap": 0.0,
+          "step_size": 0.0,
+          "total_vehicle_hours": 59.13776814456457
+        }
+      ]
+    },
+    "moderate": {
+      "assigned_demand_veh_per_hour": 1400.0,
+      "initial_total_vehicle_hours": 118.78930459219141,
+      "optimized_total_vehicle_hours": 118.76772285040872,
+      "initial_average_travel_time_s": 305.4582118084922,
+      "optimized_average_travel_time_s": 305.402715901051,
+      "initial_above_capacity_count": 0,
+      "optimized_above_capacity_count": 0,
+      "improvement_percent": 0.018168084960837095,
+      "iterations": 1,
+      "status": "converged",
+      "final_relative_gap": 1.5717020342183159e-15,
+      "od_pairs": [
+        {
+          "demand_veh_per_hour": 320,
+          "description": "Lidhja e Pejës / Dervish Collaku to Agim Ramadani / Tringë Smajli",
+          "destination": {
+            "node_id": 29675458
+          },
+          "origin": {
+            "node_id": 2253173887
+          }
+        },
+        {
+          "demand_veh_per_hour": 280,
+          "description": "Lidhja e Pejës / Hyrije Hana to Edmond Hoxha / Enver Maloku",
+          "destination": {
+            "node_id": 638878384
+          },
+          "origin": {
+            "node_id": 4144018817
+          }
+        },
+        {
+          "demand_veh_per_hour": 360,
+          "description": "Gjilani / Nekibe Kelmendi (Veternik) to Agim Ramadani / Tringë Smajli",
+          "destination": {
+            "node_id": 29675458
+          },
+          "origin": {
+            "node_id": 316472916
+          }
+        },
+        {
+          "demand_veh_per_hour": 240,
+          "description": "Kadri Zeka / Rrafshi i Kosovës (Veternik) to Bill Klinton / Dëshmorët e Kombit / Eqrem Çabej",
+          "destination": {
+            "node_id": 6778301804
+          },
+          "origin": {
+            "node_id": 606937197
+          }
+        },
+        {
+          "demand_veh_per_hour": 200,
+          "description": "Shkupi / Qendra Spitalore to Agim Ramadani / Tringë Smajli",
+          "destination": {
+            "node_id": 29675458
+          },
+          "origin": {
+            "node_id": 11358466298
+          }
+        }
+      ],
+      "trial_seconds": [
+        0.4284832240000469,
+        0.46566213300002346,
+        0.43723891499985257,
+        0.45220898299999135,
+        0.4325882759999331,
+        0.4786083359999793,
+        0.4306910319999133
+      ],
+      "median_solver_seconds": 0.43723891499985257,
+      "history": [
+        {
+          "iteration": 0,
+          "optimality_gap": 0.21434603841561928,
+          "relative_gap": 0.0018044220323662815,
+          "step_size": 0.0,
+          "total_vehicle_hours": 118.78930459219141
+        },
+        {
+          "iteration": 1,
+          "optimality_gap": 1.8666747160346454e-13,
+          "relative_gap": 1.5717020342183159e-15,
+          "step_size": 0.2189944309816383,
+          "total_vehicle_hours": 118.76772285040872
+        }
+      ]
+    },
+    "high": {
+      "assigned_demand_veh_per_hour": 2800.0,
+      "initial_total_vehicle_hours": 254.01919488238025,
+      "optimized_total_vehicle_hours": 245.5396097089556,
+      "initial_average_travel_time_s": 326.59610770591746,
+      "optimized_average_travel_time_s": 315.69378391151434,
+      "initial_above_capacity_count": 11,
+      "optimized_above_capacity_count": 8,
+      "improvement_percent": 3.338167092983267,
+      "iterations": 4,
+      "status": "converged",
+      "final_relative_gap": 6.64708731186827e-05,
+      "od_pairs": [
+        {
+          "demand_veh_per_hour": 640,
+          "description": "Lidhja e Pejës / Dervish Collaku to Agim Ramadani / Tringë Smajli",
+          "destination": {
+            "node_id": 29675458
+          },
+          "origin": {
+            "node_id": 2253173887
+          }
+        },
+        {
+          "demand_veh_per_hour": 560,
+          "description": "Lidhja e Pejës / Hyrije Hana to Edmond Hoxha / Enver Maloku",
+          "destination": {
+            "node_id": 638878384
+          },
+          "origin": {
+            "node_id": 4144018817
+          }
+        },
+        {
+          "demand_veh_per_hour": 720,
+          "description": "Gjilani / Nekibe Kelmendi (Veternik) to Agim Ramadani / Tringë Smajli",
+          "destination": {
+            "node_id": 29675458
+          },
+          "origin": {
+            "node_id": 316472916
+          }
+        },
+        {
+          "demand_veh_per_hour": 480,
+          "description": "Kadri Zeka / Rrafshi i Kosovës (Veternik) to Bill Klinton / Dëshmorët e Kombit / Eqrem Çabej",
+          "destination": {
+            "node_id": 6778301804
+          },
+          "origin": {
+            "node_id": 606937197
+          }
+        },
+        {
+          "demand_veh_per_hour": 400,
+          "description": "Shkupi / Qendra Spitalore to Agim Ramadani / Tringë Smajli",
+          "destination": {
+            "node_id": 29675458
+          },
+          "origin": {
+            "node_id": 11358466298
+          }
+        }
+      ],
+      "trial_seconds": [
+        0.9551853230000233,
+        0.9191214840000157,
+        0.9792120619999878,
+        0.9350353810000342,
+        1.007305745999929,
+        0.9939892350000719,
+        0.9646670299998732
+      ],
+      "median_solver_seconds": 0.9646670299998732,
+      "history": [
+        {
+          "iteration": 0,
+          "optimality_gap": 47.90461019922905,
+          "relative_gap": 0.18858657599245818,
+          "step_size": 0.0,
+          "total_vehicle_hours": 254.01919488238025
+        },
+        {
+          "iteration": 1,
+          "optimality_gap": 10.594501978917144,
+          "relative_gap": 0.042742432660276546,
+          "step_size": 0.29374539049285886,
+          "total_vehicle_hours": 247.8684838348786
+        },
+        {
+          "iteration": 2,
+          "optimality_gap": 1.778182959380883,
+          "relative_gap": 0.00723644705691222,
+          "step_size": 0.45811172379353593,
+          "total_vehicle_hours": 245.72596819904476
+        },
+        {
+          "iteration": 3,
+          "optimality_gap": 0.04671830135321802,
+          "relative_gap": 0.00019026775566193752,
+          "step_size": 0.20056825454821592,
+          "total_vehicle_hours": 245.53977204748136
+        },
+        {
+          "iteration": 4,
+          "optimality_gap": 0.01632123224257486,
+          "relative_gap": 6.64708731186827e-05,
+          "step_size": 0.006958893467981397,
+          "total_vehicle_hours": 245.5396097089556
+        }
+      ]
+    },
+    "dardania_local": {
+      "assigned_demand_veh_per_hour": 500.0,
+      "initial_total_vehicle_hours": 2.2902575211619762,
+      "optimized_total_vehicle_hours": 2.2902575211619762,
+      "initial_average_travel_time_s": 16.489854152366227,
+      "optimized_average_travel_time_s": 16.489854152366227,
+      "initial_above_capacity_count": 0,
+      "optimized_above_capacity_count": 0,
+      "improvement_percent": 0.0,
+      "iterations": 0,
+      "status": "initial_optimal",
+      "final_relative_gap": 0.0,
+      "od_pairs": [
+        {
+          "origin": {
+            "node_id": 13668486183
+          },
+          "destination": {
+            "node_id": 13203303789
+          },
+          "demand_veh_per_hour": 500
+        }
+      ],
+      "trial_seconds": [
+        0.10753072299985433,
+        0.10716483800001697,
+        0.10018689799994718,
+        0.10257229200010443,
+        0.10201890000007552,
+        0.10019439899997451,
+        0.1355960400001095
+      ],
+      "median_solver_seconds": 0.10257229200010443,
+      "history": [
+        {
+          "iteration": 0,
+          "optimality_gap": 0.0,
+          "relative_gap": 0.0,
+          "step_size": 0.0,
+          "total_vehicle_hours": 2.2902575211619762
+        }
+      ]
+    },
+    "western_approach": {
+      "assigned_demand_veh_per_hour": 1450.0,
+      "initial_total_vehicle_hours": 139.64088398496156,
+      "optimized_total_vehicle_hours": 135.6822662529191,
+      "initial_average_travel_time_s": 346.6946085143873,
+      "optimized_average_travel_time_s": 336.866316214144,
+      "initial_above_capacity_count": 7,
+      "optimized_above_capacity_count": 0,
+      "improvement_percent": 2.8348558237921018,
+      "iterations": 1,
+      "status": "converged",
+      "final_relative_gap": 1.999764549356398e-14,
+      "od_pairs": [
+        {
+          "origin": {
+            "node_id": 2253173887
+          },
+          "destination": {
+            "node_id": 29675458
+          },
+          "demand_veh_per_hour": 850
+        },
+        {
+          "origin": {
+            "node_id": 4144018817
+          },
+          "destination": {
+            "node_id": 638878384
+          },
+          "demand_veh_per_hour": 600
+        }
+      ],
+      "trial_seconds": [
+        0.2520201580000503,
+        0.2560521770001287,
+        0.25229446999992433,
+        0.2499767570000131,
+        0.25421477899999445,
+        0.2338172779998331,
+        0.2317940370000997
+      ],
+      "median_solver_seconds": 0.2520201580000503,
+      "history": [
+        {
+          "iteration": 0,
+          "optimality_gap": 25.345213318932256,
+          "relative_gap": 0.18150281347160316,
+          "step_size": 0.0,
+          "total_vehicle_hours": 139.64088398496156
+        },
+        {
+          "iteration": 1,
+          "optimality_gap": 2.713325860289236e-12,
+          "relative_gap": 1.999764549356398e-14,
+          "step_size": 0.4016872921952199,
+          "total_vehicle_hours": 135.6822662529191
+        }
+      ]
+    },
+    "southern_approach": {
+      "assigned_demand_veh_per_hour": 1050.0,
+      "initial_total_vehicle_hours": 62.44520624866867,
+      "optimized_total_vehicle_hours": 62.2622745291632,
+      "initial_average_travel_time_s": 214.09784999543544,
+      "optimized_average_travel_time_s": 213.47065552855955,
+      "initial_above_capacity_count": 2,
+      "optimized_above_capacity_count": 2,
+      "improvement_percent": 0.2929475783569353,
+      "iterations": 7,
+      "status": "converged",
+      "final_relative_gap": 9.007556325239352e-05,
+      "od_pairs": [
+        {
+          "origin": {
+            "node_id": 606937197
+          },
+          "destination": {
+            "node_id": 6778301804
+          },
+          "demand_veh_per_hour": 700
+        },
+        {
+          "origin": {
+            "node_id": 11358466298
+          },
+          "destination": {
+            "node_id": 29675458
+          },
+          "demand_veh_per_hour": 350
+        }
+      ],
+      "trial_seconds": [
+        0.7648829380000279,
+        0.7188454380000167,
+        0.7257784779999383,
+        0.7188803699998516,
+        0.6761016169998584,
+        0.6698224990000199,
+        0.7086080500000662
+      ],
+      "median_solver_seconds": 0.7188454380000167,
+      "history": [
+        {
+          "iteration": 0,
+          "optimality_gap": 1.125843001327936,
+          "relative_gap": 0.018029294303947292,
+          "step_size": 0.0,
+          "total_vehicle_hours": 62.44520624866867
+        },
+        {
+          "iteration": 1,
+          "optimality_gap": 0.28886876487358787,
+          "relative_gap": 0.004632730600445751,
+          "step_size": 0.17467981587788017,
+          "total_vehicle_hours": 62.35388797392915
+        },
+        {
+          "iteration": 2,
+          "optimality_gap": 0.2563948933240025,
+          "relative_gap": 0.004117361448707135,
+          "step_size": 0.5969469148772077,
+          "total_vehicle_hours": 62.27165055050277
+        },
+        {
+          "iteration": 3,
+          "optimality_gap": 0.01722090662203474,
+          "relative_gap": 0.0002765740662526549,
+          "step_size": 0.05236030317928453,
+          "total_vehicle_hours": 62.26508094328397
+        },
+        {
+          "iteration": 4,
+          "optimality_gap": 0.08312239688101927,
+          "relative_gap": 0.0013350050321781718,
+          "step_size": 0.15608127122368387,
+          "total_vehicle_hours": 62.263733002862296
+        },
+        {
+          "iteration": 5,
+          "optimality_gap": 0.008796151834439147,
+          "relative_gap": 0.00014127424544411714,
+          "step_size": 0.0188875548087708,
+          "total_vehicle_hours": 62.2629539219063
+        },
+        {
+          "iteration": 6,
+          "optimality_gap": 0.048849777548856145,
+          "relative_gap": 0.0007845771989125967,
+          "step_size": 0.09145643979036322,
+          "total_vehicle_hours": 62.262550602490926
+        },
+        {
+          "iteration": 7,
+          "optimality_gap": 0.005608309447589529,
+          "relative_gap": 9.007556325239352e-05,
+          "step_size": 0.01135412589110274,
+          "total_vehicle_hours": 62.2622745291632
+        }
+      ]
+    }
+  },
+  "high_scenario_edges": {
+    "Shkupi": {
+      "capacity_veh_per_hour": 950.0,
+      "edge_id": "6264751459:2273716505:0",
+      "initial_flow_to_capacity_ratio": 1.6842105263157894,
+      "initial_flow_veh_per_hour": 1600.0,
+      "initial_travel_time_s": 7.466429539036047,
+      "optimized_flow_to_capacity_ratio": 1.0564145287511866,
+      "optimized_flow_veh_per_hour": 1003.5938023136272,
+      "optimized_travel_time_s": 4.015253947201854
+    },
+    "Eqrem Çabej": {
+      "capacity_veh_per_hour": 1900.0,
+      "edge_id": "29675910:13668529505:0",
+      "initial_flow_to_capacity_ratio": 0.8842105263157894,
+      "initial_flow_veh_per_hour": 1680.0,
+      "initial_travel_time_s": 3.3112220645365915,
+      "optimized_flow_to_capacity_ratio": 0.47383210078376437,
+      "optimized_flow_veh_per_hour": 900.2809914891523,
+      "optimized_travel_time_s": 3.0560543222773973
+    },
+    "Rrethi i Flamurit": {
+      "capacity_veh_per_hour": 2850.0,
+      "edge_id": "1212551875:1212552393:0",
+      "initial_flow_to_capacity_ratio": 0.5614035087719298,
+      "initial_flow_veh_per_hour": 1600.0,
+      "initial_travel_time_s": 3.6958282134256666,
+      "optimized_flow_to_capacity_ratio": 0.28781789175057976,
+      "optimized_flow_veh_per_hour": 820.2809914891523,
+      "optimized_travel_time_s": 3.645316605485044
+    },
+    "Rrethi i Spitalit": {
+      "capacity_veh_per_hour": 2850.0,
+      "edge_id": "6786799132:6786799085:0",
+      "initial_flow_to_capacity_ratio": 0.0,
+      "initial_flow_veh_per_hour": 0.0,
+      "initial_travel_time_s": 2.6790326421083077,
+      "optimized_flow_to_capacity_ratio": 0.2735856170213501,
+      "optimized_flow_veh_per_hour": 779.7190085108477,
+      "optimized_travel_time_s": 2.681283988453933
+    },
+    "Xhevë Lladrovci": {
+      "capacity_veh_per_hour": 1900.0,
+      "edge_id": "6786799117:29675554:0",
+      "initial_flow_to_capacity_ratio": 0.0,
+      "initial_flow_veh_per_hour": 0.0,
+      "initial_travel_time_s": 23.087514188081883,
+      "optimized_flow_to_capacity_ratio": 0.41037842553202514,
+      "optimized_flow_veh_per_hour": 779.7190085108477,
+      "optimized_travel_time_s": 23.18573567809553
+    }
+  }
+}

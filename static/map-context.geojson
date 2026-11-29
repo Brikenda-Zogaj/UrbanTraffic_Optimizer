@@ -1,0 +1,280 @@
+{
+  "type": "FeatureCollection",
+  "source": {
+    "attribution": "© OpenStreetMap contributors",
+    "data_license": "ODbL 1.0",
+    "copyright_url": "https://www.openstreetmap.org/copyright",
+    "endpoint": "https://overpass-api.de/api/interpreter",
+    "coordinates": "OSM node positions or Overpass bounding-box centers for mapped areas",
+    "retrievals": [
+      {
+        "kind": "neighborhood",
+        "retrieved_at_utc": "2026-11-28T18:32:49+00:00",
+        "osm_database_timestamp": "2026-11-28T18:31:32Z"
+      },
+      {
+        "kind": "landmark",
+        "retrieved_at_utc": "2026-11-28T18:33:37+00:00",
+        "osm_database_timestamp": "2026-11-28T18:32:36Z"
+      }
+    ]
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Arbëri",
+        "kind": "neighborhood",
+        "osm_id": 3611634341,
+        "osm_type": "node"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.1501106,
+          42.6619879
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Kalabria",
+        "kind": "neighborhood",
+        "osm_id": 3611640986,
+        "osm_type": "node"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.146015,
+          42.6431631
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ulpianë",
+        "kind": "neighborhood",
+        "osm_id": 3611652743,
+        "osm_type": "node"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.1606768,
+          42.6504048
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Dardania",
+        "kind": "neighborhood",
+        "osm_id": 3611652744,
+        "osm_type": "node"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.1536972,
+          42.6518389
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Bregu i Diellit",
+        "kind": "neighborhood",
+        "osm_id": 3611652745,
+        "osm_type": "node"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.168782,
+          42.6499533
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Qendra",
+        "kind": "neighborhood",
+        "osm_id": 3611682143,
+        "osm_type": "node"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.1606442,
+          42.6603626
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Kodra e Trimave",
+        "kind": "neighborhood",
+        "osm_id": 3611682144,
+        "osm_type": "node"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.166096,
+          42.6800567
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Taslixhe",
+        "kind": "neighborhood",
+        "osm_id": 4135327459,
+        "osm_type": "node"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.1784512,
+          42.6681631
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Veternik",
+        "kind": "neighborhood",
+        "osm_id": 4159057789,
+        "osm_type": "node"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.1537286,
+          42.6316897
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Lakrishtë",
+        "kind": "neighborhood",
+        "osm_id": 4720862217,
+        "osm_type": "node"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.1517078,
+          42.6559602
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Mati 1",
+        "kind": "neighborhood",
+        "osm_id": 5552502541,
+        "osm_type": "node"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.1796654,
+          42.6465878
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Bill Klinton",
+        "kind": "landmark",
+        "osm_id": 2432920688,
+        "osm_type": "node"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.1531575,
+          42.6540619
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Sheshi Gjergj Kastrioti Skënderbeu",
+        "kind": "landmark",
+        "osm_id": 4591682869,
+        "osm_type": "node"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.1638518,
+          42.6636945
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Katedralja Shën Nënë Tereza",
+        "kind": "landmark",
+        "osm_id": 105555618,
+        "osm_type": "way"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.1593468,
+          42.6563747
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Biblioteka Kombëtare e Kosovës \"Pjetër Bogdani\"",
+        "kind": "landmark",
+        "osm_id": 124951398,
+        "osm_type": "way"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.162318,
+          42.6575069
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Qendra Klinike Universitare e Kosovës (QKUK)",
+        "kind": "landmark",
+        "osm_id": 281597843,
+        "osm_type": "way"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.1615025,
+          42.6440036
+        ]
+      }
+    }
+  ]
+}

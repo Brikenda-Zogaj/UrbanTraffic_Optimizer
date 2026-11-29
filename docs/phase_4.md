@@ -106,7 +106,13 @@ In vehicle-hours, this gap bounds the difference between the current and optimal
 ```python
         # A linear minimum over the feasible set bounds how far the current
         # convex objective can be from optimality. Divide by 3600 for veh-h.
-        gap = fsum(-change * marginal_costs[edge] for edge, change in direction.items()) / 3600
+        try:
+            gap = fsum(-change * marginal_costs[edge] for edge, change in direction.items()) / 3600
+        except ValueError as error:
+            # fsum raises ValueError when opposite infinite terms occur.
+            raise OverflowError("The optimality gap exceeds floating-point range.") from error
+        if not isfinite(gap):
+            raise OverflowError("The optimality gap exceeds floating-point range.")
         numerical_tolerance = 1e-12 * max(1.0, total)
         if gap < -numerical_tolerance:
             raise RuntimeError("The marginal-cost assignment gave a negative optimality gap.")
@@ -128,6 +134,8 @@ In vehicle-hours, this gap bounds the difference between the current and optimal
 ```
 
 A qualifying initial assignment returns `initial_optimal`; qualifying after an update returns `converged`. If the update limit is reached while the gap is still above tolerance, the status is `iteration_limit`. [Full implementation](../frank_wolfe.py)
+
+The final review added a numerical-range check. An unrepresentable gap is reported as an overflow, which the Flask API handles as HTTP 422. [Final verification](final_report.md)
 
 ## Hand-verifiable parallel-road example
 

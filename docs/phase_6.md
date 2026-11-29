@@ -10,6 +10,7 @@ The frontend lets users select simulated demand, run the existing optimizer, and
 | [templates/index.html](../templates/index.html) | Provides the scenario sidebar, map panes, legend and results table. |
 | [static/style.css](../static/style.css) | Defines the layout, controls, marker appearance and responsive map sizes. |
 | [static/app.js](../static/app.js) | Loads the APIs, manages groups, renders Leaflet layers, and updates maps and results. |
+| [static/map-context.geojson](../static/map-context.geojson) | Provides 11 verified OSM neighborhood labels and five landmarks with source identifiers. |
 | [Local Leaflet license](../static/vendor/leaflet/LICENSE) | License for the locally served Leaflet files. |
 
 ## Flask requests and result state
@@ -45,12 +46,16 @@ function trafficColor(ratio) {
 
 Coincident strokes use the highest directed utilization in the displayed state. Each directed identifier remains available in the road popup, including opposite directions and parallel edges. The popup shows capacity, initial and optimized flow, utilization, and estimated travel time. A road name comes from OpenStreetMap when present. For locations without a mapped name, the input panel displays coordinates. The results describe aggregate edge flows under a static assignment model with simulated demand and estimated capacities and times.
 
+At the study-area view, neighborhood labels and major-road strokes provide context. Zooming in adds street names from the saved network and selected landmarks from the local OSM context file. Labels reserve space around numbered markers and active traffic strokes. If a label would cover traffic, the map tries placing it nearby or omits it at that view. The context file records the Overpass retrieval timestamps for 28 November 2026 and the original OSM feature IDs. Mapped areas use their Overpass bounding-box centers as label positions.
+
+Markers use the group number, such as `O1` and `D1`. Endpoints at the same coordinate share one marker that lists every matching group. The marker dot is anchored at the actual location, while the label can shift a few pixels to avoid neighboring badges. After optimization the dot uses the coordinates returned by the snapping API.
+
 ## Using the application
 
 1. Launch Flask using the [Linux or Windows instructions](../README.md) and open the local root page in a browser.
 2. Select a predefined scenario, edit one of its groups, or add a new group to create custom demand. Enter a positive value in vehicles per hour.
 3. For a custom endpoint, click **Origin** or **Destination**, then pick a point on either visible map. The two endpoint types have distinct markers. Pending coordinates snap on optimization using the backend’s study boundary and 250 m distance rule. The returned snapped node and position then determine the displayed point.
-4. Click **Optimize Traffic** and review the results in **Before**, **After**, or **Compare**. Select a road for the directed-edge breakdown.
+4. Click **Optimize Traffic** and review the results in **Before**, **After**, or **Compare**. Select a road for the directed-edge breakdown. **Fit study area** restores the full extent in the current map mode.
 5. Click **Reset** to restore the low-demand inputs, initial map extent, and empty result state.
 
 ## Browser and regression verification
@@ -67,9 +72,12 @@ Each displayed result matched the saved Phase 4 values at the interface's displa
 
 The results table displays system travel time to three decimal places in vehicle-hours, mean time to two decimals in seconds, and percentage reduction to two decimals.
 
+The final layout was checked at 1366 × 768, 1440 × 900 and 1920 × 1080. At these sizes the group list scrolls independently, with total demand, Optimize Traffic and Reset visible. The results fit below the maps in the tested views. A narrow-screen check confirmed the stacked Compare layout.
+
 ### Actual browser screenshots
 
-- [Desktop high-demand comparison](figures/phase_6_high_compare.png)
-- [Mobile moderate-demand results in After mode](figures/phase_6_mobile.png)
-
-The available attachment contained the written Phase 6 specification. The interface follows that written layout. The referenced design screenshot was unavailable for visual comparison.
+- [Initial laptop view with low demand](figures/phase_6_initial.png)
+- [High-demand before-and-after comparison](figures/phase_6_high_compare.png)
+- [Selected directed road and its traffic details](figures/phase_6_road_popup.png)
+- [Custom traffic demand and numbered endpoints](figures/phase_6_custom.png)
+- [Responsive mobile view](figures/phase_6_mobile.png)

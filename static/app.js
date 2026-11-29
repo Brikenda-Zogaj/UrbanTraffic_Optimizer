@@ -12,6 +12,8 @@ const parallelEdges = new Map();
 
 let groups = [];
 let roadGroups = [];
+let streetLabels = [];
+let placeLabels = [];
 let roadBounds;
 let results = null;
 let edgeResults = new Map();
@@ -28,6 +30,12 @@ const markerLayers = {
     before: L.layerGroup().addTo(maps.before),
     after: L.layerGroup().addTo(maps.after),
 };
+const contextLayers = {
+    before: L.layerGroup().addTo(maps.before),
+    after: L.layerGroup().addTo(maps.after),
+};
+const markerLabelBoxes = {before: [], after: []};
+const activeRoads = {before: [], after: []};
 
 const fieldIds = {
     "initial-total": ["initial_total_vehicle_hours", 3, ""],
@@ -98,27 +106,52 @@ function endpointPairKey(edge) {
 function addRoadNetwork(network) {
     const [west, south, east, north] = network.bbox;
     roadBounds = L.latLngBounds([south, west], [north, east]);
+    roadBounds.extend(L.geoJSON(network.study_area).getBounds());
     // Set the view before Canvas paths are drawn, so Leaflet has pixel bounds.
     fitMaps();
     const grouped = new Map();
+    const namedStreets = new Map();
+    const roadLabelZoom = {motorway: 11.5, trunk: 11.5, primary: 12, secondary: 13, tertiary: 14};
     for (const feature of network.features) {
         const edge = feature.properties;
         const coordinates = feature.geometry.coordinates;
         const start = coordinates[0];
         const end = coordinates[coordinates.length - 1];
+        const roadType = edge.highway.replace(/_link$/, "");
 
         for (const [nodeId, position] of [[edge.u, start], [edge.v, end]]) {
             if (!nodes.has(nodeId)) nodes.set(nodeId, {longitude: position[0], latitude: position[1], names: new Set()});
             if (edge.name) nodes.get(nodeId).names.add(edge.name);
         }
         const key = geometryKey(coordinates);
-        if (!grouped.has(key)) grouped.set(key, {coordinates, edges: [], layers: {}});
-        grouped.get(key).edges.push(edge);
+        if (!grouped.has(key)) grouped.set(key, {coordinates, edges: [], layers: {}, major: false});
+        const road = grouped.get(key);
+        road.edges.push(edge);
+        if (["motorway", "trunk", "primary", "secondary"].includes(roadType)) road.major = true;
         const pair = endpointPairKey(edge);
         if (!parallelEdges.has(pair)) parallelEdges.set(pair, []);
         parallelEdges.get(pair).push(edge);
+
+        if (edge.name) {
+            const minZoom = roadLabelZoom[roadType] ?? 15;
+            const chosen = namedStreets.get(edge.name);
+            if (!chosen || minZoom < chosen.minZoom || (minZoom === chosen.minZoom && edge.length_m > chosen.length)) {
+                // Put a street label near a named segment of the real road.
+                const middle = Math.floor((coordinates.length - 1) / 2);
+                const left = coordinates[middle];
+                const right = coordinates[middle + 1];
+                namedStreets.set(edge.name, {
+                    name: edge.name,
+                    kind: "street",
+                    position: L.latLng((left[1] + right[1]) / 2, (left[0] + right[0]) / 2),
+                    minZoom,
+                    length: edge.length_m,
+                });
+            }
+        }
     }
     roadGroups = [...grouped.values()];
+    streetLabels = [...namedStreets.values()].sort((a, b) => a.minZoom - b.minZoom || b.length - a.length);
 
     for (const [side, map] of Object.entries(maps)) {
         map.attributionControl.setPrefix(false);
@@ -128,8 +161,8 @@ function addRoadNetwork(network) {
             style: {color: "#859bb4", opacity: 0.7, weight: 1, fill: false, dashArray: "5 5"},
         }).addTo(map);
         for (const road of roadGroups) {
-            const coordinates = L.GeoJSON.coordsToLatLngs(road.coordinates);
-            road.layers[side] = L.polyline(coordinates, {
+            if (!road.latLngs) road.latLngs = L.GeoJSON.coordsToLatLngs(road.coordinates);
+            road.layers[side] = L.polyline(road.latLngs, {
                 color: "#b7c2cf", weight: 2, opacity: 0.78,
                 bubblingMouseEvents: false,
             }).addTo(map);
@@ -149,10 +182,13 @@ let synchronizing = false;
 for (const [side, source] of Object.entries(maps)) {
     const target = maps[side === "before" ? "after" : "before"];
     source.on("moveend", () => {
-        if (synchronizing || mode !== "compare" || !roadBounds) return;
-        synchronizing = true;
-        target.setView(source.getCenter(), source.getZoom(), {animate: false});
-        synchronizing = false;
+        if (!roadBounds) return;
+        if (!synchronizing && mode === "compare") {
+            synchronizing = true;
+            target.setView(source.getCenter(), source.getZoom(), {animate: false});
+            synchronizing = false;
+        }
+        renderMapLabels(side);
     });
 }
 
@@ -165,6 +201,7 @@ function fitMaps() {
         map.setView(primary.getCenter(), primary.getZoom(), {animate: false});
     }
     synchronizing = false;
+    refreshMarkers();
 }
 
 function setMode(next) {
@@ -185,6 +222,7 @@ function setMode(next) {
             if (mode !== "compare" && mode !== side) continue;
             map.invalidateSize({animate: false, pan: false});
             map.setView(center, zoom, {animate: false});
+            renderMapLabels(side);
         }
         synchronizing = false;
     });
@@ -200,20 +238,20 @@ function refreshRoads() {
         const active = [];
         for (const road of roadGroups) {
             let ratio = 0;
-            let mainRoad = false;
             for (const edge of road.edges) {
                 ratio = Math.max(ratio, ratioFor(edge, side));
-                if (/^(motorway|trunk|primary|secondary)/.test(edge.highway)) mainRoad = true;
             }
             road.layers[side].setStyle({
-                color: trafficColor(ratio),
-                weight: ratio > 0 ? 4 : (mainRoad ? 2.2 : 1.4),
-                opacity: ratio > 0 ? 1 : (mainRoad ? 0.93 : 0.77),
+                color: ratio > 0 ? trafficColor(ratio) : (road.major ? "#94a7bd" : trafficColor(0)),
+                weight: ratio > 0 ? 4.7 : (road.major ? 2.3 : 1.25),
+                opacity: ratio > 0 ? 1 : (road.major ? 0.9 : 0.62),
             });
-            if (ratio > 0) active.push({layer: road.layers[side], ratio});
+            if (ratio > 0) active.push({road, ratio});
         }
         active.sort((left, right) => left.ratio - right.ratio);
-        for (const {layer} of active) layer.bringToFront();
+        for (const {road} of active) road.layers[side].bringToFront();
+        activeRoads[side] = active.map(({road}) => road);
+        renderContextLabels(side);
     }
 }
 
@@ -242,7 +280,7 @@ function showRoad(map, position, coincident, side) {
     const details = element("div", "traffic-popup-details");
     popup.append(title);
     if (edges.length > 1) {
-        const label = element("label", "popup-direction-select", "Directed edge");
+        const label = element("label", "popup-direction-select", "Direction");
         const select = element("select");
         for (const [index, edge] of edges.entries()) {
             const option = element("option", "", `${directionLabel(edge)} · ${edge.u} → ${edge.v} · key ${edge.key}`);
@@ -268,7 +306,7 @@ function showRoad(map, position, coincident, side) {
         }
         const table = element("table");
         const values = [
-            ["", "Before", "After"],
+            ["Measure", "Before", "After"],
             ["Flow", `${numberLabel(data.initial_flow_veh_per_hour)} veh/h`, `${numberLabel(data.optimized_flow_veh_per_hour)} veh/h`],
             ["Utilization", `${numberLabel(data.initial_flow_to_capacity_ratio * 100, 1)}%`, `${numberLabel(data.optimized_flow_to_capacity_ratio * 100, 1)}%`],
             ["Travel time", `${numberLabel(data.initial_travel_time_s, 2)} s`, `${numberLabel(data.optimized_travel_time_s, 2)} s`],
@@ -312,30 +350,133 @@ function endpointName(group, kind) {
     return `${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}`;
 }
 
-function refreshMarkers() {
-    for (const side of ["before", "after"]) {
-        markerLayers[side].clearLayers();
-        const seen = new Set();
-        for (const group of groups) {
-            for (const [kind, letter] of [["origin", "O"], ["destination", "D"]]) {
-                const point = pointFor(group, kind);
-                if (!point) continue;
-                const key = `${kind}:${point.latitude}:${point.longitude}`;
-                if (seen.has(key)) continue;
-                seen.add(key);
-                const pending = group[kind].node_id === undefined && !group.resolved?.[kind];
-                const icon = L.divIcon({
-                    className: "traffic-marker-icon",
-                    html: `<span class="traffic-marker traffic-marker-${kind}${pending ? " is-pending" : ""}">${letter}</span>`,
-                    iconSize: [22, 22],
-                    iconAnchor: [11, 11],
-                });
-                L.marker([point.latitude, point.longitude], {
-                    icon, interactive: false, keyboard: false, title: kind,
-                }).addTo(markerLayers[side]);
+function labelBox(x, y, width, height) {
+    return {left: x, top: y, right: x + width, bottom: y + height};
+}
+
+function hasOverlap(box, other) {
+    return box.left < other.right && other.left < box.right &&
+        box.top < other.bottom && other.top < box.bottom;
+}
+
+function fitsMap(box, size) {
+    return box.left >= 5 && box.top >= 5 && box.right <= size.x - 5 && box.bottom <= size.y - 5;
+}
+
+function renderEndpointMarkers(side) {
+    const map = maps[side];
+    markerLayers[side].clearLayers();
+    const points = new Map();
+    for (const [index, group] of groups.entries()) {
+        for (const [kind, letter] of [["origin", "O"], ["destination", "D"]]) {
+            const point = pointFor(group, kind);
+            if (!point) continue;
+            const key = `${point.latitude}:${point.longitude}`;
+            if (!points.has(key)) {
+                points.set(key, {latLng: [point.latitude, point.longitude], origin: [], destination: []});
             }
+            points.get(key)[kind].push({
+                text: letter + (index + 1),
+                pending: group[kind].node_id === undefined && !group.resolved?.[kind],
+            });
         }
     }
+
+    // The anchor dot stays at the exact (possibly snapped) position. Shift
+    // the numbered badge a few pixels only when adjacent badges would overlap.
+    const occupied = [];
+    const size = map.getSize();
+    for (const point of points.values()) {
+        const label = element("span", "traffic-marker-label");
+        const anchor = element("span", "traffic-marker-anchor");
+        const iconContent = element("span");
+        let width = -4;
+        for (const kind of ["origin", "destination"]) {
+            const items = point[kind];
+            if (!items.length) continue;
+            const text = items.map((item) => item.text).join(" · ");
+            const pending = items.some((item) => item.pending);
+            const badge = element("span", `traffic-marker traffic-marker-${kind}${pending ? " is-pending" : ""}`, text);
+            const badgeWidth = Math.max(26, Math.ceil(text.length * 6.4 + 12));
+            badge.style.width = `${badgeWidth}px`;
+            label.append(badge);
+            width += badgeWidth + 4;
+        }
+
+        const position = map.latLngToContainerPoint(point.latLng);
+        const offsets = [[-width / 2, -28], [-width / 2, 7], [9, -11], [-width - 9, -11],
+            [9, -30], [-width - 9, -30], [9, 7], [-width - 9, 7]];
+        let [dx, dy] = offsets[0];
+        for (const [left, top] of offsets) {
+            const candidate = labelBox(position.x + left, position.y + top, width, 22);
+            if (fitsMap(candidate, size) && !occupied.some((box) => hasOverlap(box, candidate))) {
+                [dx, dy] = [left, top];
+                break;
+            }
+        }
+        occupied.push(labelBox(position.x + dx, position.y + dy, width, 22));
+        anchor.classList.toggle("destination", point.origin.length === 0);
+        label.style.left = `${dx}px`;
+        label.style.top = `${dy}px`;
+        iconContent.append(anchor, label);
+        const icon = L.divIcon({className: "traffic-marker-icon", html: iconContent, iconSize: [0, 0], iconAnchor: [0, 0]});
+        L.marker(point.latLng, {icon, interactive: false, keyboard: false}).addTo(markerLayers[side]);
+    }
+    markerLabelBoxes[side] = occupied;
+}
+
+function renderContextLabels(side) {
+    if (!roadBounds || (mode !== "compare" && mode !== side)) return;
+    const map = maps[side];
+    const zoom = map.getZoom();
+    const size = map.getSize();
+    contextLayers[side].clearLayers();
+    const occupied = markerLabelBoxes[side].slice();
+
+    // Leave room for active road strokes. Their screen-space segment bounds
+    // are cheap to test and reserve space even when the route is curved.
+    for (const road of activeRoads[side]) {
+        let previous = map.latLngToContainerPoint(road.latLngs[0]);
+        for (let index = 1; index < road.latLngs.length; index++) {
+            const current = map.latLngToContainerPoint(road.latLngs[index]);
+            occupied.push(labelBox(Math.min(previous.x, current.x) - 4, Math.min(previous.y, current.y) - 4,
+                Math.abs(current.x - previous.x) + 8, Math.abs(current.y - previous.y) + 8));
+            previous = current;
+        }
+    }
+
+    const visible = map.getBounds();
+    const maximumLabels = Math.max(8, Math.min(28, Math.floor(size.x * size.y / 8500)));
+    let shown = 0;
+    for (const label of [...placeLabels, ...streetLabels]) {
+        if (shown >= maximumLabels) break;
+        if (zoom < label.minZoom || !visible.contains(label.position)) continue;
+        const point = map.latLngToContainerPoint(label.position);
+        const width = Math.max(25, Math.ceil(label.name.length * 6.9 + 12));
+        const height = 16;
+        for (const offset of [0, -12, 12]) {
+            const candidate = labelBox(point.x - width / 2, point.y + offset - height / 2, width, height);
+            if (!fitsMap(candidate, size) || occupied.some((box) => hasOverlap(box, candidate))) continue;
+            const text = element("span", `context-label context-label--${label.kind}`, label.name);
+            const icon = L.divIcon({className: "context-label-icon", html: text, iconSize: [width, height],
+                iconAnchor: [width / 2, height / 2]});
+            const position = map.containerPointToLatLng([point.x, point.y + offset]);
+            L.marker(position, {icon, interactive: false, keyboard: false, zIndexOffset: -1000}).addTo(contextLayers[side]);
+            occupied.push(candidate);
+            shown += 1;
+            break;
+        }
+    }
+}
+
+function renderMapLabels(side) {
+    if (!roadBounds || (mode !== "compare" && mode !== side)) return;
+    renderEndpointMarkers(side);
+    renderContextLabels(side);
+}
+
+function refreshMarkers() {
+    for (const side of ["before", "after"]) renderMapLabels(side);
 }
 
 function setSelection(next) {
@@ -550,6 +691,10 @@ byId("reset-button").addEventListener("click", () => {
     setMode("compare");
     requestAnimationFrame(fitMaps);
 });
+byId("fit-study-area").addEventListener("click", () => {
+    for (const map of Object.values(maps)) map.closePopup();
+    fitMaps();
+});
 optimizeButton.addEventListener("click", optimize);
 for (const button of byId("map-tabs").querySelectorAll("button[data-mode]")) {
     button.addEventListener("click", () => setMode(button.dataset.mode));
@@ -558,7 +703,16 @@ for (const button of byId("map-tabs").querySelectorAll("button[data-mode]")) {
 async function initialize() {
     feedback("Loading the Prishtina road network…", "loading");
     try {
-        const [network, scenarioResponse] = await Promise.all([api("/api/network"), api("/api/scenarios")]);
+        const [network, scenarioResponse, context] = await Promise.all([
+            api("/api/network"),
+            api("/api/scenarios"),
+            api("/static/map-context.geojson").catch(() => ({features: []})),
+        ]);
+        placeLabels = context.features.map((feature) => {
+            const [longitude, latitude] = feature.geometry.coordinates;
+            const {name, kind} = feature.properties;
+            return {name, kind, position: L.latLng(latitude, longitude), minZoom: kind === "neighborhood" ? 11 : 13.25};
+        });
         addRoadNetwork(network);
         for (const scenario of scenarioResponse.scenarios) scenarioOptions.set(scenario.name, scenario);
         scenarioSelect.value = "low";
