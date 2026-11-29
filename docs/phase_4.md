@@ -29,10 +29,10 @@ Ordinary time \(t_e\) describes one vehicle’s travel time. Marginal cost \(m_e
 **Auxiliary assignment.** At the current flows \(x\), find a minimum marginal-cost path for each OD pair and assign that pair’s full demand to the path. Adding the paths gives the auxiliary flow vector \(y\). The search direction on each edge is \(d_e=y_e-x_e\).
 
 ```python
-def _auxiliary_assignment(graph, demands, marginal_costs):
+def _auxiliary_assignment(graph, demands, marginal_costs, selected_paths=None):
     """Load positive OD demand on minimum marginal-cost paths."""
     auxiliary_flows = dict.fromkeys(marginal_costs, 0.0)
-    for origin, destination, demand in demands:
+    for index, (origin, destination, demand) in enumerate(demands):
         if demand == 0 or origin == destination:
             continue
         path = dijkstra(graph, origin, destination, edge_costs=marginal_costs)
@@ -40,6 +40,8 @@ def _auxiliary_assignment(graph, demands, marginal_costs):
             raise RuntimeError("A previously reachable OD pair became unreachable.")
         for edge in path["edges"]:
             auxiliary_flows[edge] += demand
+        if selected_paths is not None:
+            selected_paths[index] = tuple(path["edges"])
     return auxiliary_flows
 ```
 
@@ -79,7 +81,9 @@ def line_search(current_flows, direction, free_flow_times, capacities):
     return (lower + upper) / 2
 ```
 
-**Flow update.** The update is \(x^{\mathrm{new}}=(1-\lambda)x+\lambda y\). For each OD pair, scale its current feasible path amounts by \(1-\lambda\) and regard the remaining \(\lambda\) fraction as assigned to its auxiliary path. This explains why the aggregate update preserves every pair’s demand, nonnegative flows and directed node balance. The implementation stores aggregate edge flows, which are sufficient to evaluate the objective and the resulting road loads.
+**Flow update.** The update is \(x^{\mathrm{new}}=(1-\lambda)x+\lambda y\). For each OD pair, scale its current feasible path amounts by \(1-\lambda\) and add \(\lambda\) times its demand to the auxiliary path. This explains why the aggregate update preserves every pair’s demand, nonnegative flows and directed node balance. The objective and convergence calculations use the aggregate edge flows.
+
+The web application enables `track_od_paths` to record that same convex update for each group. It starts with the exact initial Dijkstra path, retains the auxiliary path already found at each accepted step, and combines route shares only when their ordered directed edge keys match. Groups with identical endpoints keep separate allocations. The solver checks path continuity, demand per group, and agreement with every aggregate edge flow before returning the initial and final routes. These routes are the feasible decomposition produced by the solver run. [Group view](phase_6.md#individual-od-groups)
 
 ```python
 def update_flows(current_flows, auxiliary_flows, step_size):

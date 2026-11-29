@@ -191,10 +191,26 @@ def build_optimization_response(result, resolved_pairs, edge_ids, execution_seco
             "optimized_flow_to_capacity_ratio": optimized_flow / capacity,
         })
 
+    group_routes = []
+    for group in result["group_paths"]:
+        demand = group["demand"]
+        record = {"group": group["group"], "demand_veh_per_hour": demand}
+        for field in ("initial_routes", "optimized_routes"):
+            record[field] = [
+                {
+                    "edge_ids": [edge_ids[edge] for edge in route["edges"]],
+                    "flow_veh_per_hour": route["flow"],
+                    "demand_percentage": (route["flow"] / demand) * 100,
+                }
+                for route in group[field]
+            ]
+        group_routes.append(record)
+
     return {
         "period_hours": 1,
         "od_pairs": resolved_pairs,
         "edges": edges,
+        "group_routes": group_routes,
         "assigned_demand_veh_per_hour": result["assigned_demand"],
         "initial_total_vehicle_hours": result["initial_total_vehicle_hours"],
         "optimized_total_vehicle_hours": result["optimized_total_vehicle_hours"],
@@ -270,6 +286,7 @@ def create_app():
             result = frank_wolfe(
                 graph, demands, edge_capacities=capacities,
                 max_iterations=app.config["OPTIMIZATION_MAX_ITERATIONS"],
+                track_od_paths=True,
             )
             execution_seconds = perf_counter() - start_time
             if result["status"] == "infeasible_demand":

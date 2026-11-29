@@ -35,7 +35,8 @@ If Flask reports a missing GraphML file, check that your checkout contains `data
 1. Choose **Low**, **Moderate**, or **High** to load the saved simulated demand. Edit or add a vehicle group to work with **Custom** demand.
 2. To change an endpoint, click **Origin** or **Destination** and select a point on the map. Enter a positive demand in vehicles per hour. On optimization, the backend snaps the point to the nearest network node within 250 m.
 3. Click **Optimize Traffic**. Use **Before**, **After**, or **Compare** to inspect the initial and optimized flow. Compare maps pan and zoom together.
-4. Select a road to inspect its directed flow, estimated capacity, utilization, and travel time. **Fit study area** restores the map extent. **Reset** restores the low scenario and clears the results.
+4. Select a group or click its numbered map badge to see its routes and share of demand. Select a route row to highlight it on its map. **All Groups** restores the full results. Colors show total network utilization.
+5. Select a road to inspect its directed flow, estimated capacity, utilization, and travel time. **Fit study area** restores the map extent. **Reset** restores the low scenario and clears the results.
 
 ## Tests and reproduction
 

@@ -6,6 +6,8 @@ const groupList = byId("vehicle-groups");
 const optimizeButton = byId("optimize-button");
 const selectionStatus = byId("selection-status");
 const cancelSelection = byId("cancel-selection");
+const groupFilter = byId("group-filter");
+const routePanel = byId("od-route-panel");
 const scenarioOptions = new Map();
 const nodes = new Map();
 const parallelEdges = new Map();
@@ -17,6 +19,8 @@ let placeLabels = [];
 let roadBounds;
 let results = null;
 let edgeResults = new Map();
+let selectedGroup = null;
+const selectedRoutes = {before: null, after: null};
 let selection = null;
 let busy = false;
 let ready = false;
@@ -209,6 +213,7 @@ function setMode(next) {
     const center = roadBounds ? previous.getCenter() : null;
     const zoom = roadBounds ? previous.getZoom() : null;
     mode = next;
+    updateRoutePanelMode();
     byId("map-before-panel").hidden = mode === "after";
     byId("map-after-panel").hidden = mode === "before";
     byId("maps").dataset.mode = mode;
@@ -233,20 +238,42 @@ function ratioFor(edge, side) {
     return result ? result[side === "before" ? "initial_flow_to_capacity_ratio" : "optimized_flow_to_capacity_ratio"] : 0;
 }
 
+function routesForSide(side) {
+    return side === "before" ? selectedGroup.initial_routes : selectedGroup.optimized_routes;
+}
+
+function selectedEdgeIds(side) {
+    if (!selectedGroup) return null;
+    const routes = routesForSide(side);
+    const focus = selectedRoutes[side];
+    const visible = focus === null ? routes : [routes[focus]];
+    return new Set(visible.flatMap((route) => route.edge_ids));
+}
+
 function refreshRoads() {
     for (const side of ["before", "after"]) {
+        const selectedEdges = selectedEdgeIds(side);
         const active = [];
         for (const road of roadGroups) {
             let ratio = 0;
+            let selectedRatio = 0;
+            let containsSelectedEdge = false;
             for (const edge of road.edges) {
-                ratio = Math.max(ratio, ratioFor(edge, side));
+                const edgeRatio = ratioFor(edge, side);
+                ratio = Math.max(ratio, edgeRatio);
+                if (selectedEdges?.has(edge.edge_id)) {
+                    containsSelectedEdge = true;
+                    selectedRatio = Math.max(selectedRatio, edgeRatio);
+                }
             }
+            if (containsSelectedEdge) ratio = selectedRatio;
+            const faded = selectedEdges !== null && !containsSelectedEdge;
             road.layers[side].setStyle({
                 color: ratio > 0 ? trafficColor(ratio) : (road.major ? "#94a7bd" : trafficColor(0)),
-                weight: ratio > 0 ? 4.7 : (road.major ? 2.3 : 1.25),
-                opacity: ratio > 0 ? 1 : (road.major ? 0.9 : 0.62),
+                weight: !faded && ratio > 0 ? 4.7 : (road.major ? 2.3 : 1.25),
+                opacity: faded ? 0.18 : (ratio > 0 ? 1 : (road.major ? 0.9 : 0.62)),
             });
-            if (ratio > 0) active.push({road, ratio});
+            if (!faded && ratio > 0) active.push({road, ratio});
         }
         active.sort((left, right) => left.ratio - right.ratio);
         for (const {road} of active) road.layers[side].bringToFront();
@@ -274,7 +301,10 @@ function showRoad(map, position, coincident, side) {
             options.set(parallel.edge_id, parallel);
         }
     }
-    const edges = [...options.values()].sort((a, b) => ratioFor(b, side) - ratioFor(a, side));
+    const selectedEdges = selectedEdgeIds(side);
+    const edges = [...options.values()].sort((a, b) =>
+        Number(selectedEdges?.has(b.edge_id) ?? false) - Number(selectedEdges?.has(a.edge_id) ?? false) ||
+        ratioFor(b, side) - ratioFor(a, side));
     const popup = element("section", "traffic-popup");
     const title = element("h3");
     const details = element("div", "traffic-popup-details");
@@ -376,6 +406,7 @@ function renderEndpointMarkers(side) {
                 points.set(key, {latLng: [point.latitude, point.longitude], origin: [], destination: []});
             }
             points.get(key)[kind].push({
+                group: index + 1,
                 text: letter + (index + 1),
                 pending: group[kind].node_id === undefined && !group.resolved?.[kind],
             });
@@ -394,6 +425,26 @@ function renderEndpointMarkers(side) {
         for (const kind of ["origin", "destination"]) {
             const items = point[kind];
             if (!items.length) continue;
+            if (results) {
+                // At a shared coordinate give each group its own button.
+                for (const item of items) {
+                    const badge = element("button", `traffic-marker traffic-marker-${kind}`, item.text);
+                    badge.type = "button";
+                    badge.dataset.trafficGroup = item.group;
+                    badge.title = `Show Group ${item.group} routes`;
+                    badge.disabled = Boolean(selection);
+                    const active = selectedGroup?.group === item.group;
+                    badge.setAttribute("aria-pressed", String(active));
+                    badge.classList.toggle("is-muted", Boolean(selectedGroup && !active));
+                    L.DomEvent.disableClickPropagation(badge);
+                    badge.addEventListener("click", () => selectTrafficGroup(item.group));
+                    const badgeWidth = Math.max(26, Math.ceil(item.text.length * 6.4 + 12));
+                    badge.style.width = `${badgeWidth}px`;
+                    label.append(badge);
+                    width += badgeWidth + 4;
+                }
+                continue;
+            }
             const text = items.map((item) => item.text).join(" · ");
             const pending = items.some((item) => item.pending);
             const badge = element("span", `traffic-marker traffic-marker-${kind}${pending ? " is-pending" : ""}`, text);
@@ -416,6 +467,9 @@ function renderEndpointMarkers(side) {
         }
         occupied.push(labelBox(position.x + dx, position.y + dy, width, 22));
         anchor.classList.toggle("destination", point.origin.length === 0);
+        const groupNumbers = [...point.origin, ...point.destination].map((item) => item.group);
+        anchor.dataset.groups = groupNumbers.join(",");
+        anchor.classList.toggle("is-muted", Boolean(selectedGroup && !groupNumbers.includes(selectedGroup.group)));
         label.style.left = `${dx}px`;
         label.style.top = `${dy}px`;
         iconContent.append(anchor, label);
@@ -493,6 +547,7 @@ function setSelection(next) {
     for (const button of groupList.querySelectorAll(".endpoint-button")) {
         button.setAttribute("aria-pressed", String(Boolean(next && +button.dataset.group === next.index && button.dataset.endpoint === next.kind)));
     }
+    updateGroupButtons();
 }
 
 function placeEndpoint(latlng) {
@@ -514,7 +569,13 @@ function renderGroups() {
     for (const [index, group] of groups.entries()) {
         const card = element("div", "vehicle-group");
         const header = element("div", "group-head");
-        header.append(element("span", "group-index", `Group ${index + 1}`));
+        const groupButton = element("button", "group-index group-view", `Group ${index + 1}`);
+        groupButton.type = "button";
+        groupButton.dataset.trafficGroup = index + 1;
+        groupButton.disabled = !results || busy;
+        groupButton.setAttribute("aria-pressed", String(selectedGroup?.group === index + 1));
+        groupButton.addEventListener("click", () => selectTrafficGroup(index + 1));
+        header.append(groupButton);
         const remove = element("button", "group-remove", "Remove");
         remove.type = "button";
         remove.disabled = busy;
@@ -593,13 +654,101 @@ function showMetrics() {
     status.dataset.status = results?.status || "";
 }
 
+function updateRoutePanelMode() {
+    routePanel.dataset.mode = mode;
+    byId("od-before-panel").hidden = mode === "after";
+    byId("od-after-panel").hidden = mode === "before";
+}
+
+function renderRoutePanel() {
+    routePanel.hidden = !selectedGroup;
+    if (!selectedGroup) return;
+    byId("od-route-title").textContent = `Group ${selectedGroup.group} routes`;
+    updateRoutePanelMode();
+    for (const side of ["before", "after"]) {
+        const list = byId(`od-${side}-routes`);
+        list.replaceChildren();
+        for (const [index, route] of routesForSide(side).entries()) {
+            const row = element("button", "route-choice");
+            row.type = "button";
+            row.setAttribute("aria-pressed", "false");
+            row.append(element("span", "", `Route ${index + 1}`));
+            const numbers = element("span");
+            numbers.append(
+                element("strong", "route-flow", `${numberLabel(route.flow_veh_per_hour)} veh/h`),
+                element("span", "route-share", `${numberLabel(route.demand_percentage, 1)}%`),
+            );
+            row.append(numbers);
+            row.addEventListener("click", () => {
+                selectedRoutes[side] = selectedRoutes[side] === index ? null : index;
+                for (const [routeIndex, button] of Array.from(list.children).entries()) {
+                    button.setAttribute("aria-pressed", String(selectedRoutes[side] === routeIndex));
+                }
+                maps[side].closePopup();
+                refreshRoads();
+            });
+            list.append(row);
+        }
+    }
+}
+
+function updateGroupButtons() {
+    for (const button of document.querySelectorAll("button[data-traffic-group]")) {
+        const active = selectedGroup?.group === Number(button.dataset.trafficGroup);
+        button.setAttribute("aria-pressed", String(active));
+        if (button.classList.contains("traffic-marker")) {
+            button.disabled = Boolean(selection);
+            button.classList.toggle("is-muted", Boolean(selectedGroup && !active));
+        } else {
+            button.disabled = !results || busy;
+        }
+    }
+    for (const anchor of document.querySelectorAll(".traffic-marker-anchor")) {
+        const active = selectedGroup && anchor.dataset.groups.split(",").includes(String(selectedGroup.group));
+        anchor.classList.toggle("is-muted", Boolean(selectedGroup && !active));
+    }
+}
+
+function selectTrafficGroup(number) {
+    if (!results || busy) return;
+    if (selection) setSelection(null);
+    selectedGroup = results.group_routes.find((group) => group.group === number) ?? null;
+    selectedRoutes.before = null;
+    selectedRoutes.after = null;
+    groupFilter.value = selectedGroup ? String(selectedGroup.group) : "all";
+    updateGroupButtons();
+    renderRoutePanel();
+    for (const map of Object.values(maps)) map.closePopup();
+    refreshRoads();
+}
+
+function updateGroupFilter() {
+    const all = element("option", "", "All Groups");
+    all.value = "all";
+    groupFilter.replaceChildren(all);
+    groupFilter.hidden = !results;
+    if (!results) return;
+    for (const group of results.group_routes) {
+        const option = element("option", "", `Group ${group.group}`);
+        option.value = group.group;
+        groupFilter.append(option);
+    }
+}
+
 function invalidateResults() {
     feedback();
     if (!results) return;
     results = null;
     edgeResults = new Map();
+    selectedGroup = null;
+    selectedRoutes.before = null;
+    selectedRoutes.after = null;
+    updateGroupFilter();
+    renderRoutePanel();
+    updateGroupButtons();
     for (const map of Object.values(maps)) map.closePopup();
     refreshRoads();
+    refreshMarkers();
     showMetrics();
 }
 
@@ -621,7 +770,9 @@ function updateControls() {
     for (const id of ["scenario-select", "add-group", "reset-button", "optimize-button"]) {
         byId(id).disabled = !ready || busy;
     }
-    for (const control of groupList.querySelectorAll("button, input")) control.disabled = busy;
+    for (const control of groupList.querySelectorAll("button, input")) {
+        control.disabled = busy || (control.classList.contains("group-view") && !results);
+    }
     optimizeButton.setAttribute("aria-busy", String(busy));
     const label = byId("optimize-label") || optimizeButton;
     label.textContent = busy ? "Optimizing…" : "Optimize Traffic";
@@ -659,6 +810,7 @@ async function optimize() {
             body: JSON.stringify({od_pairs: pairs}),
         });
         edgeResults = new Map(results.edges.map((edge) => [edge.edge_id, edge]));
+        updateGroupFilter();
         for (const [index, pair] of results.od_pairs.entries()) {
             groups[index].resolved = {origin: pair.origin, destination: pair.destination};
         }
@@ -696,6 +848,7 @@ byId("fit-study-area").addEventListener("click", () => {
     fitMaps();
 });
 optimizeButton.addEventListener("click", optimize);
+groupFilter.addEventListener("change", () => selectTrafficGroup(Number(groupFilter.value)));
 for (const button of byId("map-tabs").querySelectorAll("button[data-mode]")) {
     button.addEventListener("click", () => setMode(button.dataset.mode));
 }

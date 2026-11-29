@@ -1,6 +1,6 @@
 """System-optimal traffic assignment using Frank–Wolfe and the BPR model."""
 
-from math import fsum, isfinite
+from math import fsum, isclose, isfinite
 
 import networkx as nx
 
@@ -71,10 +71,10 @@ def update_flows(current_flows, auxiliary_flows, step_size):
     return updated_flows
 
 
-def _auxiliary_assignment(graph, demands, marginal_costs):
+def _auxiliary_assignment(graph, demands, marginal_costs, selected_paths=None):
     """Load positive OD demand on minimum marginal-cost paths."""
     auxiliary_flows = dict.fromkeys(marginal_costs, 0.0)
-    for origin, destination, demand in demands:
+    for index, (origin, destination, demand) in enumerate(demands):
         if demand == 0 or origin == destination:
             continue
         path = dijkstra(graph, origin, destination, edge_costs=marginal_costs)
@@ -82,7 +82,54 @@ def _auxiliary_assignment(graph, demands, marginal_costs):
             raise RuntimeError("A previously reachable OD pair became unreachable.")
         for edge in path["edges"]:
             auxiliary_flows[edge] += demand
+        if selected_paths is not None:
+            selected_paths[index] = tuple(path["edges"])
     return auxiliary_flows
+
+
+def _update_route_flows(route_flows, selected_paths, demands, step_size):
+    """Apply the accepted edge-flow step to the routes for each OD group."""
+    for index, selected_path in selected_paths.items():
+        # Zero-demand and same-node groups have no auxiliary road path.
+        remaining_flows = {}
+        for path, flow in route_flows[index].items():
+            remaining = (1 - step_size) * flow
+            if remaining > 0:
+                remaining_flows[path] = remaining
+        moved_flow = step_size * demands[index][2]
+        if moved_flow > 0:
+            remaining_flows[selected_path] = remaining_flows.get(selected_path, 0.0) + moved_flow
+        route_flows[index] = remaining_flows
+
+
+def _route_records(route_flows, demands, edge_flows):
+    """Check group demand and rebuild exact directed-edge totals from routes."""
+    records = []
+    reconstructed = dict.fromkeys(edge_flows, 0.0)
+    for index, (origin, destination, demand) in enumerate(demands):
+        routes = route_flows[index]
+        if not isclose(fsum(routes.values()), demand, rel_tol=1e-10, abs_tol=1e-12):
+            raise RuntimeError(f"Tracked routes do not preserve demand for group {index + 1}.")
+        group_records = []
+        for path, flow in routes.items():
+            if not isfinite(flow) or flow <= 0:
+                raise RuntimeError(f"Tracked route flow is invalid for group {index + 1}.")
+            current_node = origin
+            for edge in path:
+                start, end, _ = edge
+                if start != current_node or edge not in reconstructed:
+                    raise RuntimeError(f"Tracked route is disconnected for group {index + 1}.")
+                reconstructed[edge] += flow
+                current_node = end
+            if current_node != destination:
+                raise RuntimeError(f"Tracked route ends at the wrong node for group {index + 1}.")
+            group_records.append({"edges": list(path), "flow": flow})
+        records.append(group_records)
+
+    for edge, expected_flow in edge_flows.items():
+        if not isclose(reconstructed[edge], expected_flow, rel_tol=1e-10, abs_tol=1e-12):
+            raise RuntimeError(f"Tracked routes do not match the aggregate flow on edge {edge}.")
+    return records
 
 
 def _measure_assignment(flows, free_flow_times, capacities):
@@ -98,7 +145,7 @@ def _measure_assignment(flows, free_flow_times, capacities):
 
 def frank_wolfe(
     graph, od_demands, tolerance=DEFAULT_TOLERANCE,
-    max_iterations=DEFAULT_MAX_ITERATIONS, edge_capacities=None,
+    max_iterations=DEFAULT_MAX_ITERATIONS, edge_capacities=None, *, track_od_paths=False,
 ):
     """Return aggregate directed-edge flows and convergence history.
 
@@ -106,7 +153,8 @@ def frank_wolfe(
     the Phase 3 estimates. An optional complete mapping allows reuse of
     precomputed capacities. Invalid demand and positive unreachable demand
     return a status and message. Zero demand and same-node trips place no
-    flow on edges.
+    flow on edges. Enable track_od_paths to record the initial and final
+    feasible path allocations for each input group.
     """
     if not isinstance(graph, nx.MultiDiGraph):
         raise TypeError("Frank–Wolfe requires a directed NetworkX MultiDiGraph.")
@@ -145,6 +193,14 @@ def frank_wolfe(
     total = initial_total
     history = []
     step_size = 0.0
+    if track_od_paths:
+        initial_route_flows = []
+        for od in initial["od_results"]:
+            routes = {}
+            if od["demand"] > 0:
+                routes[tuple(od["edges"])] = od["demand"]
+            initial_route_flows.append(routes)
+        current_route_flows = [routes.copy() for routes in initial_route_flows]
 
     for iteration in range(max_iterations + 1):
         marginal_costs = {}
@@ -156,7 +212,8 @@ def frank_wolfe(
                     free_flow_times[edge], flow, capacities[edge]
                 )
 
-        auxiliary_flows = _auxiliary_assignment(graph, demands, marginal_costs)
+        selected_paths = {} if track_od_paths else None
+        auxiliary_flows = _auxiliary_assignment(graph, demands, marginal_costs, selected_paths)
         direction = calculate_search_direction(current_flows, auxiliary_flows)
 
         # A linear minimum over the feasible set bounds how far the current
@@ -193,8 +250,10 @@ def frank_wolfe(
         if updated_total > total + numerical_tolerance:
             raise RuntimeError("The line search increased total system travel time.")
         total = updated_total
+        if track_od_paths and step_size > 0:
+            _update_route_flows(current_route_flows, selected_paths, demands, step_size)
 
-    return {
+    result = {
         "initial_edge_flows": initial_flows,
         "optimized_edge_flows": current_flows,
         "initial_edge_travel_times": initial_times,
@@ -212,3 +271,17 @@ def frank_wolfe(
         "status": status,
         "history": history,
     }
+    if track_od_paths:
+        initial_routes = _route_records(initial_route_flows, demands, initial_flows)
+        optimized_routes = _route_records(current_route_flows, demands, current_flows)
+        result["group_paths"] = []
+        for index, (origin, destination, demand) in enumerate(demands):
+            result["group_paths"].append({
+                "group": index + 1,
+                "origin": origin,
+                "destination": destination,
+                "demand": demand,
+                "initial_routes": initial_routes[index],
+                "optimized_routes": optimized_routes[index],
+            })
+    return result

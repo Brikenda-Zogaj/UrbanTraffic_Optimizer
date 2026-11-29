@@ -92,6 +92,8 @@ Send `Content-Type: application/json`. Include one or more OD pairs. Each endpoi
 
 Each resolved endpoint includes `node_id`, `longitude`, `latitude`, and `snap_distance_m`. A node ID request has a snap distance of zero. Match every result in `edges` to `GET /api/network` using `edge_id`. The optimization response includes every directed edge, including edges with zero assigned flow. Geometry is provided by the network endpoint.
 
+`group_routes` adds the initial and final path allocations in request order. Each entry has a one-based `group`, its `demand_veh_per_hour`, and the arrays `initial_routes` and `optimized_routes`. Each route contains ordered `edge_ids`, `flow_veh_per_hour`, and `demand_percentage`. The percentage is relative to that group's demand. The existing `edges` and summary fields still describe the whole network. [Path tracking](phase_4.md#algorithm-and-implementation)
+
 This HTTP 200 response from the test client is shortened to the single edge carrying traffic. The initial assignment already met the relative gap tolerance.
 
 ```json
@@ -124,6 +126,18 @@ This HTTP 200 response from the test client is shortened to the single edge carr
       "capacity_veh_per_hour": 665.0,
       "initial_flow_to_capacity_ratio": 0.15037593984962405,
       "optimized_flow_to_capacity_ratio": 0.15037593984962405
+    }
+  ],
+  "group_routes": [
+    {
+      "group": 1,
+      "demand_veh_per_hour": 100.0,
+      "initial_routes": [
+        {"edge_ids": ["2254738576:2254738579:0"], "flow_veh_per_hour": 100.0, "demand_percentage": 100.0}
+      ],
+      "optimized_routes": [
+        {"edge_ids": ["2254738576:2254738579:0"], "flow_veh_per_hour": 100.0, "demand_percentage": 100.0}
+      ]
     }
   ],
   "assigned_demand_veh_per_hour": 100.0,
@@ -205,6 +219,7 @@ After reachability is verified, the endpoint passes the same graph and estimated
             result = frank_wolfe(
                 graph, demands, edge_capacities=capacities,
                 max_iterations=app.config["OPTIMIZATION_MAX_ITERATIONS"],
+                track_od_paths=True,
             )
             execution_seconds = perf_counter() - start_time
 ```

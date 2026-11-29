@@ -60,6 +60,45 @@ class FlaskApiTests(unittest.TestCase):
         self.assertIsInstance(body["error"], str)
         self.assertTrue(body["error"].strip())
 
+    def assert_group_route_response(self, result):
+        """Check that ordered group routes reproduce the aggregate API flows."""
+        groups = result["group_routes"]
+        pairs = result["od_pairs"]
+        self.assertEqual(len(groups), len(pairs))
+        for phase in ("initial", "optimized"):
+            contributed_flows = {}
+            for index, (group, pair) in enumerate(zip(groups, pairs), start=1):
+                self.assertEqual(group["group"], index)
+                demand = pair["demand_veh_per_hour"]
+                self.assertEqual(group["demand_veh_per_hour"], demand)
+                total_percentage = 0.0
+                total_flow = 0.0
+                for route in group[f"{phase}_routes"]:
+                    flow = route["flow_veh_per_hour"]
+                    percentage = route["demand_percentage"]
+                    self.assertGreater(flow, 0)
+                    self.assertAlmostEqual(percentage, 100 * flow / demand, places=7)
+                    current_node = str(pair["origin"]["node_id"])
+                    for edge_id in route["edge_ids"]:
+                        self.assertIn(edge_id, self.network_ids)
+                        start, end, _ = edge_id.split(":")
+                        self.assertEqual(current_node, start)
+                        current_node = end
+                        contributed_flows[edge_id] = contributed_flows.get(edge_id, 0) + flow
+                    self.assertEqual(current_node, str(pair["destination"]["node_id"]))
+                    total_percentage += percentage
+                    total_flow += flow
+                self.assertAlmostEqual(total_percentage, 100, places=7)
+                self.assertAlmostEqual(total_flow, demand, places=7)
+
+            active_flows = {
+                row["edge_id"]: row[f"{phase}_flow_veh_per_hour"] for row in result["edges"]
+                if row[f"{phase}_flow_veh_per_hour"] > 0
+            }
+            self.assertEqual(contributed_flows.keys(), active_flows.keys())
+            for edge_id, flow in active_flows.items():
+                self.assertAlmostEqual(contributed_flows[edge_id], flow, places=7)
+
     def test_network_returns_actual_geojson_with_unique_directed_ids(self):
         response = self.client.get("/api/network")
         self.assertEqual(response.status_code, 200)
@@ -163,6 +202,29 @@ class FlaskApiTests(unittest.TestCase):
         self.assertAlmostEqual(result["initial_total_vehicle_hours"], vehicle_seconds / 3600)
         self.assertAlmostEqual(result["initial_average_travel_time_s"], vehicle_seconds / 140)
         self.assertAlmostEqual(result["final_relative_gap"], result["history"][-1]["relative_gap"])
+        self.assert_group_route_response(result)
+        self.assertEqual(result["group_routes"][0]["initial_routes"][0]["edge_ids"], [
+            f"{WEST_NODE}:{EAST_NODE}:0",
+        ])
+        self.assertEqual(result["group_routes"][1]["initial_routes"][0]["edge_ids"], [
+            f"{EAST_NODE}:{WEST_NODE}:0",
+        ])
+
+    def test_group_routes_keep_duplicate_od_rows_separate(self):
+        pairs = [
+            od_pair(node_endpoint(WEST_NODE), node_endpoint(EAST_NODE), demand)
+            for demand in (60, 40)
+        ]
+        response = self.post_pairs(pairs)
+        self.assertEqual(response.status_code, 200, response.get_json())
+        result = response.get_json()
+        self.assert_group_route_response(result)
+        edge_id = f"{WEST_NODE}:{EAST_NODE}:0"
+        groups = result["group_routes"]
+        for group, demand in zip(groups, (60, 40)):
+            expected = [{"edge_ids": [edge_id], "flow_veh_per_hour": demand, "demand_percentage": 100}]
+            self.assertEqual(group["initial_routes"], expected)
+            self.assertEqual(group["optimized_routes"], expected)
 
     def test_coordinates_snap_to_actual_road_node(self):
         longitude, latitude = WEST_COORDINATES
@@ -249,6 +311,9 @@ class FlaskApiTests(unittest.TestCase):
         self.assertEqual(limited["assigned_demand_veh_per_hour"], 2800)
         self.assertGreater(limited["final_relative_gap"], 0)
         self.assertEqual(limited["initial_total_vehicle_hours"], limited["optimized_total_vehicle_hours"])
+        self.assert_group_route_response(limited)
+        for group in limited["group_routes"]:
+            self.assertEqual(group["optimized_routes"], group["initial_routes"])
 
     def test_consecutive_requests_reuse_data_without_accumulating_flow(self):
         def request(demand):
@@ -293,6 +358,7 @@ class FlaskApiTests(unittest.TestCase):
                 response = self.post_pairs(self.scenarios[name]["od_pairs"])
                 self.assertEqual(response.status_code, 200, response.get_json())
                 result = response.get_json()
+                self.assert_group_route_response(result)
                 self.assertEqual(result["assigned_demand_veh_per_hour"], saved["assigned_demand"])
                 self.assertEqual(result["status"], saved["status"])
                 self.assertEqual(result["iterations"], saved["iterations"])
@@ -329,6 +395,14 @@ class FlaskApiTests(unittest.TestCase):
                     if row["initial_flow_veh_per_hour"] > 0 or row["optimized_flow_veh_per_hour"] > 0
                 }
                 self.assertEqual(actual_active_ids, reported_active_ids)
+                if name == "high":
+                    shkupi = "6264751459:2273716505:0"
+                    initial_contributions = {}
+                    for group in result["group_routes"]:
+                        for route in group["initial_routes"]:
+                            if shkupi in route["edge_ids"]:
+                                initial_contributions[group["group"]] = route["flow_veh_per_hour"]
+                    self.assertEqual(initial_contributions, {3: 720, 4: 480, 5: 400})
 
 
 if __name__ == "__main__":

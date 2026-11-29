@@ -103,6 +103,49 @@ class FrankWolfeTests(unittest.TestCase):
         self.assertAlmostEqual(result["history"][-1]["optimality_gap"], 0)
         self.assertEqual(result["status"], "converged")
 
+    def test_route_tracking_splits_duplicate_groups_without_mixing_edge_ids(self):
+        graph = make_parallel_roads(60, 60)
+        add_road(graph, "D", "O", 0, 60)
+        capacities = dict.fromkeys(graph.edges(keys=True), 100)
+        demands = [("O", "D", 60), ("O", "D", 40), ("D", "O", 20)]
+        initial_key = (("O", "D", 0),)
+        parallel_key = (("O", "D", 1),)
+        reverse_key = (("D", "O", 0),)
+
+        legacy = frank_wolfe(graph, demands, edge_capacities=capacities)
+        result = frank_wolfe(graph, demands, edge_capacities=capacities, track_od_paths=True)
+
+        self.assertNotIn("group_paths", legacy)
+        self.assertEqual({name: value for name, value in result.items() if name != "group_paths"}, legacy)
+        expected = [
+            ({initial_key: 60}, {initial_key: 30, parallel_key: 30}),
+            ({initial_key: 40}, {initial_key: 20, parallel_key: 20}),
+            ({reverse_key: 20}, {reverse_key: 20}),
+        ]
+        for group, (initial, optimized) in zip(result["group_paths"], expected):
+            for phase, expected_flows in (("initial", initial), ("optimized", optimized)):
+                actual_flows = {tuple(route["edges"]): route["flow"] for route in group[f"{phase}_routes"]}
+                self.assertEqual(actual_flows.keys(), expected_flows.keys())
+                for path, flow in expected_flows.items():
+                    self.assertAlmostEqual(actual_flows[path], flow)
+        assert_tracked_paths(self, graph, demands, result)
+
+    def test_route_tracking_distinguishes_zero_demand_from_same_node_trips(self):
+        graph = make_parallel_roads(60, 60)
+        demands = [("O", "D", 0), ("D", "D", 20)]
+        result = frank_wolfe(graph, demands, track_od_paths=True)
+
+        self.assertEqual(result["status"], "initial_optimal")
+        self.assertEqual(result["assigned_demand"], 20)
+        self.assertEqual(result["optimized_total_vehicle_hours"], 0)
+        for phase in ("initial", "optimized"):
+            self.assertEqual(result["group_paths"][0][f"{phase}_routes"], [])
+            same_node_routes = result["group_paths"][1][f"{phase}_routes"]
+            self.assertEqual(len(same_node_routes), 1)
+            self.assertEqual(len(same_node_routes[0]["edges"]), 0)
+            self.assertEqual(same_node_routes[0]["flow"], 20)
+        assert_tracked_paths(self, graph, demands, result)
+
     def test_iteration_limit_reports_gap_after_the_last_flow_update(self):
         graph = make_parallel_roads(60, 60, 60)
         capacities = dict.fromkeys(graph.edges(keys=True), 100)
@@ -199,6 +242,42 @@ def assert_feasible_flows(test, graph, demands, flows):
         test.assertAlmostEqual(actual_balance[node], expected_balance[node], places=6)
 
 
+def assert_tracked_paths(test, graph, demands, result):
+    """Rebuild both edge assignments from the ordered group allocations."""
+    groups = result["group_paths"]
+    test.assertEqual(len(groups), len(demands))
+    for phase in ("initial", "optimized"):
+        contributed_flows = {}
+        for index, (group, demand_row) in enumerate(zip(groups, demands), start=1):
+            origin, destination, demand = demand_row
+            test.assertEqual(group["group"], index)
+            test.assertEqual((group["origin"], group["destination"], group["demand"]), demand_row)
+            group_flow = 0.0
+            distinct_paths = set()
+            for route in group[f"{phase}_routes"]:
+                path = tuple(route["edges"])
+                flow = route["flow"]
+                test.assertTrue(math.isfinite(flow))
+                test.assertGreater(flow, 0)
+                test.assertNotIn(path, distinct_paths)
+                distinct_paths.add(path)
+                current_node = origin
+                for edge in path:
+                    test.assertIn(edge, graph.edges)
+                    start, end, _ = edge
+                    test.assertEqual(start, current_node)
+                    current_node = end
+                    contributed_flows[edge] = contributed_flows.get(edge, 0) + flow
+                test.assertEqual(current_node, destination)
+                group_flow += flow
+            test.assertAlmostEqual(group_flow, demand, places=7)
+
+        active_flows = {edge: flow for edge, flow in result[f"{phase}_edge_flows"].items() if flow > 0}
+        test.assertEqual(contributed_flows.keys(), active_flows.keys())
+        for edge, flow in active_flows.items():
+            test.assertAlmostEqual(contributed_flows[edge], flow, places=7)
+
+
 def assert_terminal_gap(test, graph, demands, result):
     """Check the last gap with an independent NetworkX linear minimization."""
     flows = result["optimized_edge_flows"]
@@ -283,7 +362,10 @@ class FrankWolfeOpenStreetMapTests(unittest.TestCase):
                 demands = []
                 for od in configuration["prishtina_base_od"]:
                     demands.append((od["origin"], od["destination"], od["demand"] * scale))
-                result = frank_wolfe(graph, demands, tolerance, iteration_budget)
+                legacy = frank_wolfe(graph, demands, tolerance, iteration_budget)
+                result = frank_wolfe(graph, demands, tolerance, iteration_budget, track_od_paths=True)
+                self.assertEqual({field: value for field, value in result.items() if field != "group_paths"}, legacy)
+                assert_tracked_paths(self, graph, demands, result)
                 baseline = saved[name]
                 self.assertAlmostEqual(result["initial_total_vehicle_hours"], baseline["total_vehicle_hours"])
                 self.assertAlmostEqual(result["initial_average_travel_time_s"], baseline["average_travel_time_s"])

@@ -65,6 +65,9 @@
                         <p>In Compare mode, the maps pan and zoom together.</p>
                     </div>
                     <div class="maps-tools">
+                        <select id="group-filter" class="group-filter" aria-label="Traffic group" aria-controls="maps od-route-panel" hidden>
+                            <option value="all">All Groups</option>
+                        </select>
                         <button type="button" class="button button-secondary map-fit" id="fit-study-area" aria-controls="maps">Fit study area</button>
                         <div id="map-tabs" class="map-tabs" role="group" aria-label="Map viewing mode">
                             <button type="button" data-mode="before" aria-pressed="false" aria-controls="map-before-panel">Before</button>
@@ -101,6 +104,23 @@
                     </ul>
                     <p class="legend-note">Overlapping roads show the highest utilization. Select a road to inspect its directed edges.</p>
                 </div>
+
+                <section id="od-route-panel" class="od-route-panel" aria-labelledby="od-route-title" hidden>
+                    <div class="od-route-heading">
+                        <h3 id="od-route-title" aria-live="polite"></h3>
+                        <p>Colors show total network utilization.</p>
+                    </div>
+                    <div class="od-route-columns">
+                        <div id="od-before-panel">
+                            <h4>Before</h4>
+                            <div id="od-before-routes" class="od-route-list"></div>
+                        </div>
+                        <div id="od-after-panel">
+                            <h4>After</h4>
+                            <div id="od-after-routes" class="od-route-list"></div>
+                        </div>
+                    </div>
+                </section>
             </section>
 
             <section class="panel results-panel" aria-labelledby="results-title">

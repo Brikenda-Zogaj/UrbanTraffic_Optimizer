@@ -50,6 +50,14 @@ At the study-area view, neighborhood labels and major-road strokes provide conte
 
 Markers use the group number, such as `O1` and `D1`. Endpoints at the same coordinate share one marker that lists every matching group. The marker dot is anchored at the actual location, while the label can shift a few pixels to avoid neighboring badges. After optimization the dot uses the coordinates returned by the snapping API.
 
+## Individual OD groups
+
+After optimization, select a group in the map toolbar, click **Group 1** in the sidebar, or click one of its **O1/D1** badges. At a shared endpoint, each badge is selectable on its own. Both maps highlight the selected group's recorded paths and fade the other roads and endpoint badges. **All Groups** restores the full view. Changing inputs, changing scenarios, or resetting clears the result and group selection.
+
+The Before and After route lists show the assigned vehicles per hour and the percentage of the selected group's demand for each route. Select a route row to highlight that exact path on its map, and select it again to show all of the group's paths. Route numbers are local to each list. The routes come from the paths and accepted step sizes recorded during Frank–Wolfe, including any split across parallel edges.
+
+Filtering uses the existing optimization response in the browser. Colors and the main results table still use total network traffic. If several directed edges share a visible stroke, the highlighted stroke shows the highest total utilization among the selected directed edges represented there. The popup still offers the individual keyed edges. [Solver path tracking](phase_4.md#algorithm-and-implementation) · [API route fields](phase_5.md#optimization-request-and-response)
+
 ## Using the application
 
 1. Launch Flask using the [Linux or Windows instructions](../README.md) and open the local root page in a browser.
@@ -74,6 +82,8 @@ The results table displays system travel time to three decimal places in vehicle
 
 The final layout was checked at 1366 × 768, 1440 × 900 and 1920 × 1080. At these sizes the group list scrolls independently, with total demand, Optimize Traffic and Reset visible. The results fit below the maps in the tested views. A narrow-screen check confirmed the stacked Compare layout.
 
+The group-view regression suite passed **72 Python tests**. The solver checks compared tracking on and off across the saved scenarios and verified per-group demand, exact path keys, and reconstructed aggregate flows. The Chromium checks exercised badges on both panes, individual selection at shared endpoints, route shares, All Groups restoration, total-utilization colors, and custom and mobile views. Filtering and route inspection sent no additional optimization requests.
+
 ### Actual browser screenshots
 
 - [Initial laptop view with low demand](figures/phase_6_initial.png)
@@ -81,3 +91,5 @@ The final layout was checked at 1366 × 768, 1440 × 900 and 1920 × 1080. At th
 - [Selected directed road and its traffic details](figures/phase_6_road_popup.png)
 - [Custom traffic demand and numbered endpoints](figures/phase_6_custom.png)
 - [Responsive mobile view](figures/phase_6_mobile.png)
+- [Individual group comparison](figures/od_group_compare.png)
+- [Shared endpoint and split optimized routes](figures/od_group_shared_endpoint.png)
